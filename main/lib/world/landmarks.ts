@@ -3,6 +3,7 @@ import { brickMaterials, buildGrid, plastic } from "../bricks/build"
 import { Grid } from "../bricks/grid"
 import { PALETTE, type ColorName } from "../bricks/palette"
 import { buildCrowd, outfit, type CrowdFig } from "../bricks/crowd"
+import { ELEVATOR, elevatorAt, NEEDLE as NEEDLE_AT, rideProgress } from "./layout"
 import { printedSign } from "../bricks/print"
 import { chicagoFlag, pine, rng, roundTree, tower, waveFlag } from "./kit"
 
@@ -129,6 +130,21 @@ export function spaceNeedle(): Piece {
   g.disc(0, T + 10, 0, 12, "white", false, 7)
   g.disc(0, T + 11, 0, 8, "white", false, 3)
   g.disc(0, T + 12, 0, 4, "lightGray")
+  // Cut a shaft through the rings and the saucer's underside for the glass elevator.
+  {
+    const { angle } = ELEVATOR
+    const ox = Math.cos(angle)
+    const oz = Math.sin(angle)
+    for (let y = 0; y <= T + 3; y++)
+      for (let x = -12; x <= 12; x++)
+        for (let z = -12; z <= 12; z++) {
+          const px = x + 0.5
+          const pz = z + 0.5
+          const out = px * ox + pz * oz
+          const side = -px * oz + pz * ox
+          if (Math.abs(side) <= 2.6 && out >= 3.6 && out <= 8) g.del(x, y, z)
+        }
+  }
   add(group, g, PLATE)
 
   const plaza = new Grid("plate")
@@ -143,14 +159,52 @@ export function spaceNeedle(): Piece {
   spire.castShadow = true
   const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff3b3b, toneMapped: false }))
   beacon.position.y = topY + 22.5
-  const elevator = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, 0.8), new THREE.MeshBasicMaterial({ color: 0xffe08a, toneMapped: false }))
-  elevator.position.z = 3.6
-  group.add(spire, beacon, elevator)
+  // The glass elevator: gold frame, lit ceiling, glass on three sides, open toward the core.
+  const car = new THREE.Group()
+  const gold = plastic("gold", { metalness: 0.5, roughness: 0.3 })
+  const W = 4.4
+  const H = 5.8
+  const D = 3.8
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.4, D), gold)
+  floor.position.y = 0.2
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(W, 0.4, D), gold)
+  roof.position.y = H
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(W - 1, 0.08, D - 1), new THREE.MeshBasicMaterial({ color: 0xfff1c4, toneMapped: false }))
+  lamp.position.y = H - 0.24
+  const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.3), plastic("darkGray"))
+  back.position.set(0, H / 2, -D / 2 + 0.15)
+  car.add(floor, roof, lamp, back)
+  for (const [x, z] of [
+    [-W / 2 + 0.2, D / 2 - 0.2],
+    [W / 2 - 0.2, D / 2 - 0.2],
+    [-W / 2 + 0.2, -D / 2 + 0.2],
+    [W / 2 - 0.2, -D / 2 + 0.2],
+  ]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.36, H, 0.36), gold)
+    post.position.set(x, H / 2, z)
+    car.add(post)
+  }
+  const glassM = new THREE.MeshStandardMaterial({ color: 0xcdefff, transparent: true, opacity: 0.22, roughness: 0.04, metalness: 0.2, depthWrite: false, envMapIntensity: 1.4 })
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.4, H - 0.6), glassM)
+  front.position.set(0, H / 2, D / 2 - 0.2)
+  car.add(front)
+  for (const sx of [-1, 1]) {
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(D - 0.4, H - 0.6), glassM)
+    pane.rotation.y = Math.PI / 2
+    pane.position.set(sx * (W / 2 - 0.2), H / 2, 0)
+    car.add(pane)
+  }
+  car.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material !== glassM) o.castShadow = true
+  })
+  car.rotation.y = Math.atan2(Math.cos(ELEVATOR.angle), Math.sin(ELEVATOR.angle))
+  group.add(spire, beacon, car)
 
   return {
     group,
-    update: ({ t }) => {
-      elevator.position.y = PLATE + 2 + ((Math.sin(t * 0.25) + 1) / 2) * (T - 4) * B
+    update: ({ t, p }) => {
+      const [ex, ey, ez] = elevatorAt(rideProgress(p))
+      car.position.set(ex - NEEDLE_AT[0], ey, ez - NEEDLE_AT[2])
       beacon.visible = Math.sin(t * 3) > -0.4
     },
   }
@@ -760,9 +814,9 @@ export function apollo(): Piece {
   return {
     group,
     update: ({ t, p }) => {
-      // Ignition at 6.8, liftoff at 7.0, gone by 7.7 (chapter 7 is the Apollo stop).
-      const ign = THREE.MathUtils.clamp((p - 6.8) / 0.2, 0, 1)
-      const u = THREE.MathUtils.clamp((p - 7.0) / 0.75, 0, 1)
+      // Ignition as you arrive at Apollo (stop 7), liftoff while you're still there, gone as you leave.
+      const ign = THREE.MathUtils.clamp((p - 6.72) / 0.14, 0, 1)
+      const u = THREE.MathUtils.clamp((p - 6.88) / 0.55, 0, 1)
       const fl = ign > 0 ? 0.75 + Math.sin(t * 40) * 0.12 + Math.sin(t * 23) * 0.1 : 0
       flameOuter.visible = flameInner.visible = ign > 0
       flameOuter.scale.set(ign, ign * fl * (1 + u * 0.6), ign)

@@ -20,6 +20,8 @@ export type Stop = {
   stats: Stat[]
   photo?: Photo
   link?: { label: string; href: string }
+  /** Offer the elevator-music button on this card. */
+  music?: boolean
   /** Where the card sits on wide screens; the 3D picture slides the other way. */
   card: "left" | "right"
 }
@@ -115,7 +117,7 @@ export const stops: Stop[] = [
     step: 7,
     place: "Apollo · Amazon",
     title: "Liftoff.",
-    line: "Amazon’s deploy system. Keep scrolling, and keep your arms inside the rocket.",
+    line: "Amazon’s deploy system. Three, two, one… keep scrolling.",
     stats: [
       { value: "18", label: "prod deploys" },
       { value: "59", label: "countries" },
@@ -125,10 +127,23 @@ export const stops: Stop[] = [
     link: { label: "The edge platform", href: "/work/platform" },
     card: "right",
   },
+  {
+    id: "needle",
+    step: 8,
+    place: "Space Needle · Seattle",
+    title: "Going up.",
+    line: "Headphones on. The real elevator takes 41 seconds to the top; this one takes a scroll.",
+    stats: [
+      { value: "520 ft", label: "to the observation deck" },
+      { value: "10 mph", label: "elevator speed" },
+    ],
+    music: true,
+    card: "left",
+  },
 ]
 
 export const summit = {
-  step: 8,
+  step: 9,
   place: "Top of the Space Needle",
   title: "The view from the top (so far).",
   line: "Next step: your team.",

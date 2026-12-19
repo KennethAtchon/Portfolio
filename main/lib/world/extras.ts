@@ -5,7 +5,7 @@ import { Grid } from "../bricks/grid"
 import { PALETTE, type ColorName } from "../bricks/palette"
 import { rng, roundTree, tower } from "./kit"
 import type { Frame, Piece } from "./landmarks"
-import { NEEDLE, PLACES, roadX } from "./layout"
+import { ELEVATOR, NEEDLE, PLACES, roadX } from "./layout"
 
 // Everything between the landmarks: traffic, streetlights, flower beds, sailboats, farms and small towns.
 
@@ -261,7 +261,9 @@ export function plazaCrowd(): Piece {
   const r = rng(5)
   const figs: CrowdFig[] = []
   for (let i = 0; i < 18; i++) {
-    const a = r() * Math.PI * 2
+    let a = r() * Math.PI * 2
+    // Keep the elevator door and the camera's view of it clear.
+    if (a > ELEVATOR.angle - 0.3 && a < ELEVATOR.angle + 1.1) a += 1.6
     const d = 21 + r() * 6
     figs.push({ x: NEEDLE[0] + Math.cos(a) * d, z: NEEDLE[2] + Math.sin(a) * d, yaw: a + Math.PI / 2 + (r() - 0.5), ...outfit(r) })
   }

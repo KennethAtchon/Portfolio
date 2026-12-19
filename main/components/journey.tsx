@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import type { CSSProperties } from "react"
 import { Arrow, step } from "@/components/brick-ui"
+import { MusicButton } from "@/components/music-button"
 import { hero, stops, summit, type Photo, type Stat, type Stop } from "@/data/journey"
 import { person } from "@/data/profile"
 
@@ -57,6 +58,7 @@ function StopCard({ stop }: { stop: Stop }) {
       <h2 className="mt-4 text-[clamp(1.9rem,3vw,40px)] font-extrabold leading-[0.98] tracking-[-0.03em]">{stop.title}</h2>
       <p className="mt-2 text-[17px] font-medium leading-snug text-ink-2">{stop.line}</p>
       <Stats stats={stop.stats} />
+      {stop.music && <MusicButton />}
       {stop.link && (
         <a href={stop.link.href} className="mt-5 inline-flex items-center gap-2 font-display text-[15px] font-bold text-blue hover:underline">
           {stop.link.label}

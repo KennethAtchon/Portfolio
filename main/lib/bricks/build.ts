@@ -53,7 +53,7 @@ function lightMaterial() {
         "#include <color_fragment>",
         `#include <color_fragment>
   vec3 bDay = mix(vec3(0.10, 0.17, 0.26), diffuseColor.rgb, 0.18);
-  diffuseColor.rgb = mix(bDay, diffuseColor.rgb * 1.25, uNight);`,
+  diffuseColor.rgb = mix(bDay, diffuseColor.rgb * 0.95, uNight);`,
       )
   }
   return m

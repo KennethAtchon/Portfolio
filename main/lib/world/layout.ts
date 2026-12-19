@@ -8,6 +8,11 @@ export type V3 = [number, number, number]
 
 export const roadX = (z: number) => 7 * Math.sin(z / 55)
 
+const smoother = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+/** Hold still around each stop, move between them. */
+export const dwell = (t: number) => smoother(clamp01((t - 0.16) / 0.68))
+
 export const NEEDLE: V3 = [0, 0, -960]
 
 export const PLACES = {
@@ -20,7 +25,7 @@ export const PLACES = {
   apollo: { at: [-44, 0, -865] as V3, yaw: 0.3 },
 }
 
-export type Travel = "walk" | "fly" | "rocket"
+export type Travel = "walk" | "fly" | "rocket" | "ride"
 
 export type Stop = {
   cam: V3
@@ -55,6 +60,7 @@ const NOON: Atmosphere = { top: 0x3f86e0, horizon: 0xd8ecff, bottom: 0x8fb38a, s
 const AFTERNOON: Atmosphere = { top: 0x4a86cf, horizon: 0xf3e2c4, bottom: 0x8fb38a, sun: 0xffe2b0, sunIntensity: 2.8, hemi: 0.95, fog: 0xe9dcc6, night: 0, az: -30, el: 32 }
 const GOLDEN: Atmosphere = { top: 0x5a76b8, horizon: 0xffbf7a, bottom: 0x7d9a76, sun: 0xffa45c, sunIntensity: 2.6, hemi: 0.8, fog: 0xf0b98a, night: 0.08, az: -55, el: 14 }
 const DUSK: Atmosphere = { top: 0x2b2f6b, horizon: 0xff8a5c, bottom: 0x4a5a5a, sun: 0xff7a4a, sunIntensity: 1.6, hemi: 0.55, fog: 0xb3707a, night: 0.55, az: -70, el: 6 }
+const TWILIGHT: Atmosphere = { top: 0x141a45, horizon: 0x7a4f86, bottom: 0x232838, sun: 0xff8a5c, sunIntensity: 0.9, hemi: 0.42, fog: 0x3b3768, night: 0.82, az: -80, el: 3 }
 const NIGHT: Atmosphere = { top: 0x070b22, horizon: 0x24305e, bottom: 0x10161f, sun: 0x9fb4ff, sunIntensity: 0.55, hemi: 0.32, fog: 0x1b2347, night: 1, az: 140, el: 40 }
 
 const [, , cz] = PLACES.chicago.at
@@ -65,6 +71,43 @@ const [, , sz] = PLACES.seattle.at
 const [, , bz] = PLACES.brazil.at
 const [ax, , az] = PLACES.apollo.at
 const [nx, , nz] = NEEDLE
+
+// ─── The Space Needle elevator ──────────────────────────────────────────────────────────────────────
+// A glass car on the outside of the core, between two pairs of legs, facing the road. It rides from the
+// plaza to the observation level while the journey goes from stop 8 to stop 9.
+
+export const ELEVATOR = { angle: Math.PI / 6, r: 5.6, bottom: 0.4, top: 0.4 + 104 * 1.2 }
+const SUMMIT = { cam: [nx + 50, 134, nz + 72] as V3, target: [nx + 2, 131, nz + 2] as V3 }
+
+/** How far up the elevator is, 0 to 1, for a given journey progress. */
+export function rideProgress(p: number) {
+  return p <= 8 ? 0 : p >= 9 ? 1 : dwell(p - 8)
+}
+
+/** The elevator floor's position in world space. */
+export function elevatorAt(e: number): V3 {
+  const { angle, r, bottom, top } = ELEVATOR
+  return [nx + Math.cos(angle) * r, bottom + (top - bottom) * e, nz + Math.sin(angle) * r]
+}
+
+function elevatorDoor(): V3 {
+  return [nx + Math.cos(ELEVATOR.angle) * 9.5, 0.4, nz + Math.sin(ELEVATOR.angle) * 9.5]
+}
+
+/** The camera rides alongside the car, swinging round and back until it reaches the summit view. */
+export function rideCamera(e: number): { cam: V3; target: V3 } {
+  const a0 = ELEVATOR.angle + 0.45
+  const a1 = Math.atan2(SUMMIT.cam[2] - nz, SUMMIT.cam[0] - nx)
+  const r0 = 30
+  const r1 = Math.hypot(SUMMIT.cam[0] - nx, SUMMIT.cam[2] - nz)
+  const a = a0 + (a1 - a0) * e
+  const r = r0 + (r1 - r0) * e
+  const y = 9 + (SUMMIT.cam[1] - 9) * e
+  const car = elevatorAt(e)
+  const w = smoother(clamp01((e - 0.7) / 0.3))
+  const t: V3 = [car[0] + (SUMMIT.target[0] - car[0]) * w, car[1] + 3 + (SUMMIT.target[1] - car[1] - 3) * w, car[2] + (SUMMIT.target[2] - car[2]) * w]
+  return { cam: [nx + Math.cos(a) * r, y, nz + Math.sin(a) * r], target: t }
+}
 
 /** Camera for a diorama beside the road: just off the road, looking ahead, so the Needle stays at the vanishing point. */
 function beside([x, , z]: V3, opts: { back?: number; height?: number; aim?: number; look?: number } = {}) {
@@ -90,13 +133,15 @@ export const STOPS: Stop[] = [
   // 6 · Brazil
   { ...beside(PLACES.brazil.at), atmo: GOLDEN, gear: "hardhat", ken: kenAt(bz + 13, 7.5), next: "walk" },
   // 7 · Apollo
-  { ...beside(PLACES.apollo.at, { height: 34, look: 22, back: 104 }), atmo: DUSK, gear: "helmet", ken: kenAt(az + 14), next: "rocket" },
+  { ...beside(PLACES.apollo.at, { height: 34, look: 22, back: 104 }), atmo: DUSK, gear: "helmet", ken: kenAt(az + 14), next: "walk" },
+  // 8 · The foot of the Needle: headphones on, into the elevator.
+  { ...rideCamera(0), card: "left", atmo: TWILIGHT, gear: "headphones", ken: elevatorDoor(), next: "ride", portraitAim: 0 },
   // 8 · On top of the Needle at night.
-  { cam: [nx + 50, 134, nz + 72], target: [nx + 2, 131, nz + 2], atmo: NIGHT, gear: "none", ken: [nx + 12.5, 0.4 + 108 * 1.2, nz + 17.5], card: "left" },
+  { cam: SUMMIT.cam, target: SUMMIT.target, atmo: NIGHT, gear: "headphones", ken: [nx + 12.5, 0.4 + 108 * 1.2, nz + 17.5], card: "left" },
 ]
 
 /** Extra camera waypoints inside a transition, keyed by the stop they leave from. */
 export const VIA: Record<number, { cam: V3; target: V3 }> = {
   4: { cam: [6, 100, -470], target: [-12, 50, -600] },
-  7: { cam: [ax + 70, 110, az - 20], target: [ax, 260, az - 40] },
+
 }

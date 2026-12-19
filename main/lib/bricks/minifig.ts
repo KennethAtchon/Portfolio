@@ -3,7 +3,7 @@ import { plastic } from "./build"
 import { PALETTE, type ColorName } from "./palette"
 
 // A minifigure about 4 bricks tall (5 studs), built from primitives, with swappable headgear.
-export type Headgear = "beanie" | "cap" | "backpack" | "laptop" | "gradcap" | "lanyard" | "hardhat" | "helmet" | "none"
+export type Headgear = "beanie" | "cap" | "backpack" | "laptop" | "gradcap" | "lanyard" | "hardhat" | "helmet" | "headphones" | "none"
 
 export type MinifigOptions = {
   skin?: ColorName
@@ -239,6 +239,17 @@ export class Minifig {
         lap.add(base, lid, screen)
         lap.position.set(0, 2.15, 1.25)
         this.rig.add(lap)
+        break
+      }
+      case "headphones": {
+        hairCap()
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.09, 8, 24, Math.PI), plastic("black"))
+        add(this.head, band, 0, 0.78)
+        for (const sx of [-1, 1]) {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.3, 16), plastic("red"))
+          cup.rotation.z = Math.PI / 2
+          add(this.head, cup, sx * 0.72, 0.72)
+        }
         break
       }
       case "none":

@@ -1,5 +1,6 @@
 import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
@@ -13,7 +14,7 @@ import { cloud, mountain, pine, rng, road, roundTree } from "./kit"
 import { boats, FARMS, farms, flowers, plazaCrowd, streetlights, TOWNS, towns, traffic } from "./extras"
 import { apollo, brazil, chicago, crownPoint, laneTech, rainier, seattle, spaceNeedle, type Frame, type Piece } from "./landmarks"
 import { purdueNorthwest } from "./pnw"
-import { NEEDLE, PLACES, STOPS, VIA, roadX, type V3 } from "./layout"
+import { dwell, elevatorAt, NEEDLE, PLACES, rideCamera, STOPS, VIA, roadX, type V3 } from "./layout"
 
 export type Quality = "high" | "low"
 
@@ -33,10 +34,7 @@ const MONO = [-660, -742]
 
 const v = (a: V3) => new THREE.Vector3(...a)
 const WHITE = new THREE.Color(0xffffff)
-const smoother = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
-/** Hold still around each stop, move between them. */
-const dwell = (t: number) => smoother(clamp01((t - 0.16) / 0.68))
 
 export class World {
   private renderer: THREE.WebGLRenderer
@@ -283,7 +281,20 @@ export class World {
     this.scene.add(this.fireworks)
 
     // The minifigure: one per outfit, the right one is shown.
-    for (const gear of ["none", "beanie", "backpack", "laptop", "gradcap", "lanyard", "hardhat", "helmet"] as Headgear[]) {
+    // ♪ shapes, always facing the camera.
+    const head = new THREE.SphereGeometry(0.42, 12, 8).scale(1.25, 0.9, 0.5).rotateZ(0.35)
+    const stem = new THREE.BoxGeometry(0.12, 1.5, 0.12).translate(0.44, 0.72, 0)
+    const flag = new THREE.BoxGeometry(0.5, 0.16, 0.12).rotateZ(-0.5).translate(0.66, 1.3, 0)
+    const noteGeo = mergeGeometries([head.toNonIndexed(), stem.toNonIndexed(), flag.toNonIndexed()])!
+    this.notes = new THREE.InstancedMesh(noteGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), 7)
+    const noteCols = [0xffcd03, 0x4fc3ff, 0xff6b8a, 0x7dff9a, 0xffffff, 0xfe8a18, 0xb48cff]
+    const nc = new THREE.Color()
+    noteCols.forEach((c, i) => this.notes.setColorAt(i, nc.setHex(c)))
+    this.notes.frustumCulled = false
+    this.notes.visible = false
+    this.scene.add(this.notes)
+
+    for (const gear of ["none", "beanie", "backpack", "laptop", "gradcap", "lanyard", "hardhat", "helmet", "headphones"] as Headgear[]) {
       const k = new Minifig({ gear })
       k.root.visible = false
       this.kens.set(gear, k)
@@ -428,6 +439,12 @@ export class World {
       // Step back a little so the Needle stays in the narrow frame.
       this.camera.position.lerp(look, -0.18)
     }
+    // The elevator ride: the camera rises alongside the car.
+    if (!this.override && STOPS[i].next === "ride") {
+      const rc = rideCamera(e)
+      this.camera.position.set(...rc.cam)
+      look.set(...rc.target)
+    }
     // A little parallax from the pointer, so the scene answers the mouse.
     if (!this.override && this.motion) {
       this.pointerS.lerp(this.pointer, 1 - Math.exp(-dt * 3))
@@ -475,7 +492,7 @@ export class World {
     if (this.composer && this.bloom) {
       // Daylight whites stay crisp; at night windows, lamps, fireworks and the flame glow.
       const dark = Math.max(0, atmo.night - 0.4) / 0.6
-      this.bloom.strength = 0.08 + dark * 0.8
+      this.bloom.strength = 0.08 + dark * 0.55
       this.bloom.threshold = 1.3 - dark * 0.55
       this.composer.render(dt)
     } else this.renderer.render(this.scene, this.camera)
@@ -496,6 +513,15 @@ export class World {
       const off0 = from.ken[0] - roadX(from.ken[2])
       const off1 = to.ken[0] - roadX(to.ken[2])
       this.kenPos.set(roadX(z) + off0 + (off1 - off0) * w, 0.4, z)
+    } else if (from.next === "ride") {
+      // Step from the door into the glass car, ride up, step out on top.
+      const e = dwell(t)
+      const car = elevatorAt(e)
+      if (e >= 0.985) this.kenPos.set(...to.ken)
+      else if (t < 0.12) {
+        const w = t / 0.12
+        this.kenPos.set(from.ken[0] + (car[0] - from.ken[0]) * w, 0.4, from.ken[2] + (car[2] - from.ken[2]) * w)
+      } else this.kenPos.set(car[0], car[1] + 0.4, car[2])
     } else {
       // Flights and launches: off the map in the middle, then arrive.
       visible = t < 0.2 || t > 0.8
@@ -532,6 +558,26 @@ export class World {
       fig.waving = !walking && (t < 0.12 || t > 0.88)
       fig.update(this.motion ? dt : 0, walking ? 1 : 0)
     }
+    this.updateNotes(visible && gear === "headphones" ? this.kenPos : null)
+  }
+
+  // Music notes drifting up from the headphones.
+  private notes!: THREE.InstancedMesh
+  private noteM = new THREE.Matrix4()
+  private noteP = new THREE.Vector3()
+  private noteS = new THREE.Vector3()
+  private updateNotes(at: THREE.Vector3 | null) {
+    this.notes.visible = !!at && this.motion
+    if (!at || !this.motion) return
+    const n = this.notes.count
+    for (let i = 0; i < n; i++) {
+      const life = (this.clock * 0.45 + i / n) % 1
+      this.noteP.set(at.x + Math.sin(i * 2.3 + life * 4) * 1.6, at.y + 5.4 + life * 7, at.z + Math.cos(i * 1.7) * 0.8)
+      const size = Math.sin(Math.PI * Math.min(1, life * 1.4)) * 1.1
+      this.noteM.compose(this.noteP, this.camera.quaternion, this.noteS.setScalar(Math.max(0, size)))
+      this.notes.setMatrixAt(i, this.noteM)
+    }
+    this.notes.instanceMatrix.needsUpdate = true
   }
 
   private fwM = new THREE.Matrix4()
