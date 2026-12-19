@@ -1,7 +1,5 @@
 import { LogoBrick } from "@/components/brick-ui"
-import { cards, person } from "@/data/profile"
-
-const credits = Array.from(new Map(cards.flatMap((c) => (c.image.credit ? [[c.image.credit.name, c.image.credit.url]] : []))).entries())
+import { person } from "@/data/profile"
 
 export function SiteFooter({ tone = "night" }: { tone?: "night" | "paper" }) {
   const dark = tone === "night"
@@ -16,15 +14,8 @@ export function SiteFooter({ tone = "night" }: { tone?: "night" | "paper" }) {
           </p>
         </div>
         <p className="text-pretty md:text-center">
-          The world is about 46,000 bricks and 38,000 studs, placed voxel by voxel in three.js. Set-box photography from Unsplash by{" "}
-          {credits.map(([name, url], i) => (
-            <span key={name}>
-              <a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-yellow">
-                {name}
-              </a>
-              {i < credits.length - 2 ? ", " : i === credits.length - 2 ? " and " : "."}
-            </span>
-          ))}{" "}
+          The world is about 46,000 bricks and 38,000 studs, placed voxel by voxel in three.js, and every set box is a diorama built from
+          the same bricks.{" "}
           LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this site.
         </p>
         <a href="#top" className="font-semibold hover:text-yellow">

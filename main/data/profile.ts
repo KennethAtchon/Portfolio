@@ -362,9 +362,6 @@ export const archive = [
 export type CardImage = {
   src: string
   alt: string
-  /** "device" shows a real product screenshot in a tilted device frame. */
-  frame?: "device"
-  credit?: { name: string; url: string }
 }
 
 export type Card = {
@@ -372,12 +369,13 @@ export type Card = {
   category: string
   title: string
   blurb: string
+  /** Box art: a brick diorama rendered by scripts/render-sets.mjs from lib/sets/models.ts. */
   image: CardImage
+  /** A real screenshot of the product, shown on its case study. */
+  shot?: CardImage
   /** The starburst on the set box. Amazon sets use their first metric when this is missing. */
   badge?: { value: string; label: string }
 }
-
-const unsplash = (name: string, id: string) => ({ name, url: `https://unsplash.com/photos/${id}` })
 
 export const cards: Card[] = [
   {
@@ -385,7 +383,7 @@ export const cards: Card[] = [
     category: "Amazon · Platform",
     title: "Edge Platform",
     blurb: "A multi-tenant platform built from zero on CloudFront, Lambda@Edge and AWS WAF. New tenants arrive as a reviewed code change, not new infrastructure.",
-    image: { src: "/images/seattle-dawn.webp", alt: "Seattle skyline and Mount Rainier at dawn", credit: unsplash("Andrew S", "pulhUnQfLpI") },
+    image: { src: "/sets/platform.webp", alt: "A brick gatehouse: cars queue at a WAF gate under a CloudFront cloud, with frontend and backend buildings behind and a new tenant's house going up by crane" },
   },
   {
     slug: "exva",
@@ -393,28 +391,29 @@ export const cards: Card[] = [
     title: "Exva",
     blurb: "Paper-trading bots that show their work. Every bar gets a receipt, BUY, SELL, HOLD or SKIP, so “why didn’t it trade?” always has an answer.",
     badge: { value: "24/7", label: "bots, on paper" },
-    image: { src: "/images/exva-home.webp", alt: "Exva home screen in demo mode: equity chart, journal and three bots with their latest receipts", frame: "device" },
+    image: { src: "/sets/exva.webp", alt: "A brick trading desk: a robot stands by a candlestick chart holding a receipt that reads RSI(2) 8.4 < 10, BUY on paper, beside BUY, HOLD, SKIP and SELL signs" },
+    shot: { src: "/images/exva-home.webp", alt: "Exva home screen in demo mode: equity chart, journal and three bots with their latest receipts" },
   },
   {
     slug: "sessions",
     category: "Amazon · Auth",
     title: "Cross-Site Sessions",
     blurb: "Signed in on one site, still signed in on the next, on a web that blocks third-party cookies. Two independent paths, no single point of failure.",
-    image: { src: "/images/seattle-towers-fog.webp", alt: "Looking up at Seattle towers in fog", credit: unsplash("Josh Hild", "EExcDxoVtRs") },
+    image: { src: "/sets/sessions.webp", alt: "Two brick islands, Site A and Site B: a minifigure carries a cookie across a bridge through an iframe arch while a cable car overhead links the two accounts" },
   },
   {
     slug: "federation",
     category: "Amazon · Performance",
     title: "Federated Frontend",
     blurb: "A 300+ tenant micro-frontend platform that loads faster, because every webpack option was benchmarked before one shipped.",
-    image: { src: "/images/misty-forest.webp", alt: "Evergreen forest in fog", credit: unsplash("Hannah Reding", "9FldvW9GQTM") },
+    image: { src: "/sets/federation.webp", alt: "A heap of small colored bricks rides a conveyor into a yellow Consolidator machine and comes out as one big brick labeled bundle.js, next to a board of measured configs" },
   },
   {
     slug: "react-native",
     category: "Amazon · Mobile",
     title: "A to Z Sign-In",
     blurb: "Two native sign-in codebases became one React Native package, accessible from day one. Releases got 4x faster.",
-    image: { src: "/images/misty-trees.webp", alt: "Tall evergreen trees emerging from mist", credit: unsplash("Roberto Shumski", "VJ5k8_oYl_4") },
+    image: { src: "/sets/react-native.webp", alt: "Two brick phones, one showing Swift and one Java, with arrows on the floor pointing to one larger phone showing the A to Z sign-in screen and an accessibility mark" },
   },
   {
     slug: "azelify",
@@ -422,20 +421,20 @@ export const cards: Card[] = [
     title: "Azelify",
     blurb: "An AI video editor you direct by talking to it. It plans the shots, builds an editable timeline, writes the caption and publishes.",
     badge: { value: "AI", label: "video editor" },
-    image: { src: "/images/mountain-forest.webp", alt: "Misty mountains above a dense evergreen forest", credit: unsplash("Laura Chouette", "2BI0UWMXxF8") },
+    image: { src: "/sets/azelify.webp", alt: "A brick film set: a director minifigure with a megaphone says “Cut to the close-up” beside a camera, a clapperboard and a film-strip timeline of colored clips" },
   },
   {
     slug: "two-person",
     category: "Amazon · Security",
     title: "Two-Person Review",
     blurb: "A demo session used to need one person. Now it takes two, which closed a security finding and opened demo mode in 13 countries.",
-    image: { src: "/images/seattle-haze.webp", alt: "Seattle skyline and the Space Needle on a hazy day", credit: unsplash("Julian Falk", "q762deczExA") },
+    image: { src: "/sets/two-person.webp", alt: "Two minifigures each turn a key at a pedestal in front of a vault door, under a green light, a Demo Mode Unlocked sign and a row of flags" },
   },
   {
     slug: "alumni",
     category: "Amazon · Launch",
     title: "Alumni Lite",
     blurb: "A global, feature-gated launch for people leaving or changing roles, with 4 email templates shipped in 27 languages.",
-    image: { src: "/images/foggy-shore.webp", alt: "Rocky shoreline disappearing into fog", credit: unsplash("Brandon Griggs", "Y3PW7OtsmpY") },
+    image: { src: "/sets/alumni.webp", alt: "Envelopes that say Hello, Hola, Bonjour, Hallo and Ciao fly from a blue mailbox toward a brick globe while a minifigure with a suitcase waves goodbye" },
   },
 ]

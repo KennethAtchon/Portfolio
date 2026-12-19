@@ -98,8 +98,8 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
               </dl>
             </div>
             <div className="relative lg:col-span-6">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border-[2.5px] border-ink bg-ink">
-                <img src={card.image.src} alt={card.image.alt} className={`absolute inset-0 size-full object-cover ${card.image.frame === "device" ? "object-left-top" : ""}`} />
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border-[2.5px] border-ink bg-[#e6f1fa]">
+                <img src={card.image.src} alt={card.image.alt} className="absolute inset-0 size-full object-cover" />
               </div>
               {badge && (
                 <span className="absolute -bottom-5 -left-4 grid size-[120px] -rotate-6 place-items-center rounded-full border-[2.5px] border-ink bg-yellow p-3 text-center text-ink shadow-[0_5px_0_var(--ink)]">
@@ -109,19 +109,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
                   </span>
                 </span>
               )}
-              <p className="label mt-3 text-right opacity-80">
-                {card.image.credit ? (
-                  <>
-                    Photo:{" "}
-                    <a href={card.image.credit.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
-                      {card.image.credit.name}
-                    </a>{" "}
-                    / Unsplash
-                  </>
-                ) : (
-                  "Real screenshot, demo mode with a simulated market"
-                )}
-              </p>
+              <p className="label mt-3 text-right opacity-80">Box art: modeled in bricks for this site</p>
             </div>
           </div>
         </div>
@@ -172,6 +160,17 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
             <>
               <Section label="What’s in the box" title="Overview">
                 <p className="text-pretty text-[clamp(1.25rem,1.8vw,1.5rem)] font-medium leading-[1.5]">{project.summary}</p>
+                {card.shot && (
+                  <figure className="mt-10">
+                    <div className="plate overflow-hidden bg-ink p-2.5">
+                      <img src={card.shot.src} alt={card.shot.alt} loading="lazy" className="block w-full rounded-[10px]" />
+                    </div>
+                    <figcaption className="mt-4 text-[15px] text-ink-3">
+                      <span className="label mr-3 font-bold text-ink">The real thing</span>
+                      Screenshot of the app in demo mode, with a simulated market.
+                    </figcaption>
+                  </figure>
+                )}
               </Section>
               {project.flow && (
                 <Section label="Build steps" title="How it works">

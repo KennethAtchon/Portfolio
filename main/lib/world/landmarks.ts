@@ -14,14 +14,14 @@ export type Piece = { group: THREE.Group; update?: (f: Frame) => void }
 const PLATE = 0.4
 const B = 1.2
 
-function add(group: THREE.Group, grid: Grid, y = PLATE, shadows = true) {
+export function add(group: THREE.Group, grid: Grid, y = PLATE, shadows = true) {
   const m = buildGrid(grid, { shadows })
   m.position.y = y
   group.add(m)
   return m
 }
 
-function sign(group: THREE.Group, text: string, x: number, y: number, z: number, opts: Parameters<typeof printedSign>[1], ry = 0) {
+export function sign(group: THREE.Group, text: string, x: number, y: number, z: number, opts: Parameters<typeof printedSign>[1], ry = 0) {
   const s = printedSign(text, opts)
   s.position.set(x, y, z)
   s.rotation.y = ry
@@ -29,7 +29,7 @@ function sign(group: THREE.Group, text: string, x: number, y: number, z: number,
   return s
 }
 
-function clockFace(r: number) {
+export function clockFace(r: number) {
   const c = document.createElement("canvas")
   c.width = c.height = 128
   const g = c.getContext("2d")!
@@ -60,7 +60,7 @@ function clockFace(r: number) {
 }
 
 /** Brick-built baseplate with a hazard or kerb edge. */
-function baseplate(x: number, z: number, w: number, d: number, color: ColorName, edge?: ColorName) {
+export function baseplate(x: number, z: number, w: number, d: number, color: ColorName, edge?: ColorName) {
   const g = new Grid("plate")
   g.box(x, 0, z, w, 1, d, color)
   if (edge) {

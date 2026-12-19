@@ -349,6 +349,8 @@ Passionate software engineer with expertise in full-stack web development and cl
   instanced meshes with studs (`main/lib/bricks/build.ts`); the world and camera path live in `main/lib/world/`.
   A minifigure walks the road between stops and changes headgear at each one.
 - **Copy**: `main/data/journey.ts` (journey stops) and `main/data/profile.ts` (work, résumé roles, toolbox).
+- **Set boxes**: each case study's box art is a brick diorama (`main/lib/sets/models.ts`), rendered to
+  `main/public/sets/<slug>.webp` with `node scripts/render-sets.mjs` (run from `main/`; needs Playwright's Chromium).
 - **Sections**: journey stops, Sets (case studies at `/work/[slug]`), Instructions (résumé), Parts list (toolbox),
   MOCs (side projects), Contact.
 

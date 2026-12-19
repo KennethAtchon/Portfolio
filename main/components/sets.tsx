@@ -26,12 +26,12 @@ function SetBox({ card, i }: { card: Card; i: number }) {
   return (
     <article className="group plate flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1.5" style={{ "--box": c.bg } as CSSProperties}>
       <a href={href} className="relative block aspect-[16/11] overflow-hidden border-b-[2.5px] border-ink" style={{ background: c.bg, color: c.fg }} aria-label={`${card.title}: open the case study`}>
-        <div className="absolute inset-[14px] top-[52px] overflow-hidden rounded-xl border-[2.5px] border-ink bg-ink">
+        <div className="absolute inset-[14px] top-[52px] overflow-hidden rounded-xl border-[2.5px] border-ink bg-[#e6f1fa]">
           <img
             src={card.image.src}
             alt={card.image.alt}
             loading="lazy"
-            className={`absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105 ${card.image.frame === "device" ? "object-left-top" : ""}`}
+            className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         </div>
         <div className="absolute inset-x-[14px] top-[12px] flex items-center justify-between">
@@ -39,10 +39,10 @@ function SetBox({ card, i }: { card: Card; i: number }) {
           <span className="label font-bold">{card.category}</span>
         </div>
         {b && (
-          <span className="absolute bottom-[26px] right-[26px] grid size-[94px] rotate-[8deg] place-items-center rounded-full border-[2.5px] border-ink bg-yellow p-2 text-center text-ink shadow-[0_4px_0_var(--ink)] transition-transform group-hover:rotate-[-4deg]">
+          <span className="absolute -bottom-[2px] right-[6px] grid size-[74px] rotate-[8deg] place-items-center rounded-full border-[2.5px] border-ink bg-yellow p-1.5 text-center text-ink shadow-[0_3px_0_var(--ink)] transition-transform group-hover:rotate-[-4deg]">
             <span>
-              <span className="block font-display text-[24px] font-extrabold leading-none tracking-[-0.03em]">{b.value}</span>
-              <span className="mt-1 block text-[10px] font-bold leading-tight">{b.label}</span>
+              <span className="block font-display text-[19px] font-extrabold leading-none tracking-[-0.03em]">{b.value}</span>
+              <span className="mt-0.5 block text-[8.5px] font-bold leading-tight">{b.label}</span>
             </span>
           </span>
         )}
@@ -73,7 +73,7 @@ export function Sets() {
             Sets I’ve built.
           </>
         }
-        aside="Eight builds: six from Amazon, two of my own. Each box opens to the instructions: the problem, what I built, and what changed."
+        aside="Eight builds: six from Amazon, two of my own, each modeled in bricks for its box. Open one for the instructions: the problem, what I built, and what changed."
       />
       <div className="mt-14 grid gap-x-7 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card, i) => (
