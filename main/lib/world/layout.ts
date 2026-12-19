@@ -33,12 +33,23 @@ export type Stop = {
   card: "left" | "right"
   /** How the minifig gets from this stop to the next. */
   next?: Travel
+  /** The minifig goes inside here (the diorama has its own copy of him), so the walker hides on arrival. */
+  inside?: boolean
+  /** On tall screens, how far to turn toward the side (-1 left … 1 right); defaults to away from the card. */
+  portraitAim?: number
+}
+
+/** A point given in a landmark's own coordinates, turned into world coordinates. */
+function local(place: { at: V3; yaw: number }, [x, y, z]: V3): V3 {
+  const c = Math.cos(place.yaw)
+  const s = Math.sin(place.yaw)
+  return [place.at[0] + x * c + z * s, place.at[1] + y, place.at[2] - x * s + z * c]
 }
 
 /** A spot on the road, nudged toward the diorama's side so the text card doesn't cover it. */
 const kenAt = (z: number, dx = 0): V3 => [roadX(z) + dx, 0.4, z]
 
-const DAWN: Atmosphere = { top: 0x3b6fb6, horizon: 0xf7c59f, bottom: 0x8fb38a, sun: 0xffb37a, sunIntensity: 2.2, hemi: 0.9, fog: 0xf2c9a8, night: 0, az: 60, el: 14 }
+const DAWN: Atmosphere = { top: 0x3b6fb6, horizon: 0xf6cfae, bottom: 0x8fb38a, sun: 0xffc08a, sunIntensity: 2.6, hemi: 0.95, fog: 0xc9d6ea, night: 0, az: 60, el: 18 }
 const MORNING: Atmosphere = { top: 0x4f8fdc, horizon: 0xcfe6fb, bottom: 0x8fb38a, sun: 0xfff1d6, sunIntensity: 2.8, hemi: 1.0, fog: 0xcfe3f5, night: 0, az: 50, el: 38 }
 const NOON: Atmosphere = { top: 0x3f86e0, horizon: 0xd8ecff, bottom: 0x8fb38a, sun: 0xffffff, sunIntensity: 3.0, hemi: 1.05, fog: 0xd6e9fb, night: 0, az: 25, el: 55 }
 const AFTERNOON: Atmosphere = { top: 0x4a86cf, horizon: 0xf3e2c4, bottom: 0x8fb38a, sun: 0xffe2b0, sunIntensity: 2.8, hemi: 0.95, fog: 0xe9dcc6, night: 0, az: -30, el: 32 }
@@ -68,15 +79,16 @@ export const STOPS: Stop[] = [
   // 1 · Chicago
   { ...beside(PLACES.chicago.at, { height: 34, look: 16, aim: 14, back: 92 }), atmo: MORNING, gear: "beanie", ken: kenAt(cz + 13), next: "walk" },
   // 2 · Lane Tech
-  { ...beside(PLACES.laneTech.at), atmo: MORNING, gear: "backpack", ken: kenAt(lz + 13, 4), next: "walk" },
+  { ...beside(PLACES.laneTech.at), atmo: MORNING, gear: "backpack", ken: kenAt(lz + 13, 7.5), next: "walk" },
   // 3 · Crown Point
   { ...beside(PLACES.crownPoint.at), atmo: NOON, gear: "laptop", ken: kenAt(pz + 13), next: "walk" },
   // 4 · Purdue Northwest
-  { ...beside(PLACES.pnw.at), atmo: AFTERNOON, gear: "gradcap", ken: kenAt(uz + 13, 4), next: "fly" },
+  // Looking into the open-front classroom.
+  { cam: local(PLACES.pnw, [-5, 21, 40]), target: local(PLACES.pnw, [-3, 2, -6]), card: "left", atmo: AFTERNOON, gear: "gradcap", ken: kenAt(uz + 13, 7.5), next: "fly", inside: true, portraitAim: -0.4 },
   // 5 · Seattle, Day 1
   { ...beside(PLACES.seattle.at, { height: 32, look: 13 }), atmo: GOLDEN, gear: "lanyard", ken: kenAt(sz + 13), next: "walk" },
   // 6 · Brazil
-  { ...beside(PLACES.brazil.at), atmo: GOLDEN, gear: "hardhat", ken: kenAt(bz + 13, 5), next: "walk" },
+  { ...beside(PLACES.brazil.at), atmo: GOLDEN, gear: "hardhat", ken: kenAt(bz + 13, 7.5), next: "walk" },
   // 7 · Apollo
   { ...beside(PLACES.apollo.at, { height: 34, look: 22, back: 104 }), atmo: DUSK, gear: "helmet", ken: kenAt(az + 14), next: "rocket" },
   // 8 · On top of the Needle at night.

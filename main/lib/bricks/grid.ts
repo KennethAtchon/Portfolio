@@ -14,9 +14,13 @@ const unkey = (k: number): [number, number, number] => {
 }
 
 const TILE = 1 << 8
+const SLOPE = 1 << 9
+const DIR_SHIFT = 10
 
 export type Brick = { x: number; y: number; z: number; w: number; d: number; color: ColorName; tile: boolean }
 export type Stud = { x: number; y: number; z: number; color: ColorName }
+/** A 45° slope in one cell. `dir` is the way the slope faces: 0 = +z, 1 = +x, 2 = -z, 3 = -x. */
+export type Slope = { x: number; y: number; z: number; color: ColorName; dir: number }
 
 export class Grid {
   readonly cells = new Map<number, number>()
@@ -29,6 +33,63 @@ export class Grid {
 
   set(x: number, y: number, z: number, c: ColorName, tile = false) {
     this.cells.set(key(x, y, z), COLOR_ID[c] | (tile ? TILE : 0))
+    return this
+  }
+  /** A slope brick: high at the back, low on the side it faces. */
+  slope(x: number, y: number, z: number, c: ColorName, dir: number) {
+    this.cells.set(key(x, y, z), COLOR_ID[c] | SLOPE | ((dir & 3) << DIR_SHIFT))
+    return this
+  }
+  /**
+   * A gable roof over a w × d footprint, stepping in one stud per layer with slopes on both eaves.
+   * `along` is the ridge direction. The gable ends are filled with `end`.
+   */
+  roof(x: number, y: number, z: number, w: number, d: number, c: ColorName, along: "x" | "z" = "x", end: ColorName = c) {
+    const span = along === "x" ? d : w
+    const len = along === "x" ? w : d
+    for (let k = 0; k * 2 < span; k++) {
+      const a = k
+      const b = span - 1 - k
+      for (let i = 0; i < len; i++) {
+        const at = (s: number) => (along === "x" ? [x + i, z + s] : [x + s, z + i])
+        const gable = i === 0 || i === len - 1
+        if (a === b) {
+          const [cx, cz] = at(a)
+          this.set(cx, y + k, cz, c, true)
+          continue
+        }
+        const [ax, az] = at(a)
+        const [bx, bz] = at(b)
+        this.slope(ax, y + k, az, c, along === "x" ? 2 : 3)
+        this.slope(bx, y + k, bz, c, along === "x" ? 0 : 1)
+        for (let s = a + 1; s < b; s++) {
+          const [cx, cz] = at(s)
+          this.set(cx, y + k, cz, gable ? end : c)
+        }
+      }
+    }
+    return this
+  }
+  /** A low hip roof: `layers` rings of slopes stepping in on all four sides, then a flat tiled top. */
+  hipRoof(x: number, y: number, z: number, w: number, d: number, c: ColorName, layers = 3) {
+    for (let k = 0; k < layers; k++) {
+      const x0 = x + k
+      const z0 = z + k
+      const ww = w - 2 * k
+      const dd = d - 2 * k
+      if (ww < 2 || dd < 2) break
+      this.box(x0 + 1, y + k, z0 + 1, ww - 2, 1, dd - 2, c)
+      for (let i = 0; i < ww; i++) {
+        this.slope(x0 + i, y + k, z0, c, 2)
+        this.slope(x0 + i, y + k, z0 + dd - 1, c, 0)
+      }
+      for (let j = 1; j < dd - 1; j++) {
+        this.slope(x0, y + k, z0 + j, c, 3)
+        this.slope(x0 + ww - 1, y + k, z0 + j, c, 1)
+      }
+    }
+    const k = layers
+    if (w - 2 * k > 0 && d - 2 * k > 0) this.box(x + k, y + k, z + k, w - 2 * k, 1, d - 2 * k, c, true)
     return this
   }
   del(x: number, y: number, z: number) {
@@ -97,7 +158,7 @@ export class Grid {
   }
 
   /** Pack the voxels into bricks, and list the studs that are not covered by the layer above. */
-  bricks(): { bricks: Brick[]; studs: Stud[] } {
+  bricks(): { bricks: Brick[]; studs: Stud[]; slopes: Slope[] } {
     const layers = new Map<number, number[]>()
     for (const k of this.cells.keys()) {
       const y = unkey(k)[1]
@@ -107,6 +168,7 @@ export class Grid {
     }
     const bricks: Brick[] = []
     const studs: Stud[] = []
+    const slopes: Slope[] = []
     const used = new Set<number>()
     const A: [number, number][] = [[4, 2], [2, 4], [3, 2], [2, 3], [2, 2], [4, 1], [1, 4], [3, 1], [1, 3], [2, 1], [1, 2], [1, 1]]
     const B: [number, number][] = [[2, 4], [4, 2], [2, 3], [3, 2], [2, 2], [1, 4], [4, 1], [1, 3], [3, 1], [1, 2], [2, 1], [1, 1]]
@@ -120,6 +182,11 @@ export class Grid {
         const k0 = key(x, y, z)
         if (used.has(k0)) continue
         const v = this.cells.get(k0)!
+        if (v & SLOPE) {
+          slopes.push({ x, y, z, color: COLOR_NAMES[v & 0xff], dir: (v >> DIR_SHIFT) & 3 })
+          used.add(k0)
+          continue
+        }
         let placed = false
         for (const [w, d] of sizes) {
           // Odd layers grow toward -x/-z from the anchor, which offsets their seams from the layer below.
@@ -145,6 +212,6 @@ export class Grid {
         if (!placed) used.add(k0)
       }
     }
-    return { bricks, studs }
+    return { bricks, studs, slopes }
   }
 }

@@ -19,7 +19,7 @@ export function Contact() {
             {person.status}
           </p>
           <h2 className="mt-6 text-[clamp(2.8rem,6.5vw,96px)] font-extrabold leading-[0.88] tracking-[-0.045em]">
-            Next step:
+            Next step:{" "}
             <br />
             your team.
           </h2>

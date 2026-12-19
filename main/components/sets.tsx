@@ -54,7 +54,7 @@ function SetBox({ card, i }: { card: Card; i: number }) {
           </a>
         </h3>
         <p className="mt-2 flex-1 text-pretty text-[16px] leading-[1.45] text-ink-2">{card.blurb}</p>
-        <a href={href} className="mt-5 inline-flex items-center gap-2 self-start font-display text-[15px] font-bold text-blue">
+        <a href={href} className="mt-3 inline-flex min-h-11 items-center gap-2 self-start font-display text-[15px] font-bold text-blue">
           Open the instructions
           <Arrow className="transition-transform group-hover:translate-x-1" />
         </a>

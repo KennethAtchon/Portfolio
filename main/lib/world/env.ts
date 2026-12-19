@@ -132,8 +132,8 @@ export function createLights() {
   sun.shadow.bias = -0.0004
   sun.shadow.normalBias = 0.04
   const cam = sun.shadow.camera
-  cam.left = cam.bottom = -90
-  cam.right = cam.top = 90
+  cam.left = cam.bottom = -75
+  cam.right = cam.top = 75
   cam.near = 1
   cam.far = 600
   return { hemi, sun }

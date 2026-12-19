@@ -88,7 +88,7 @@ export function Hero() {
               {hero.title[1]}
               <span className="absolute -top-[0.11em] left-[14%] h-[0.1em] w-[17%] rounded-t-[0.05em] border-[3px] border-b-0 border-ink bg-red" aria-hidden />
               <span className="absolute -top-[0.11em] right-[14%] h-[0.1em] w-[17%] rounded-t-[0.05em] border-[3px] border-b-0 border-ink bg-red" aria-hidden />
-            </span>
+            </span>{" "}
             <span className="snap block" style={step(3)}>
               {hero.title[2]}
             </span>

@@ -25,9 +25,9 @@ export type Stop = {
 }
 
 export const hero = {
-  kicker: "Kenneth Atchon · Software engineer at Amazon",
+  kicker: "Software engineer at Amazon · Seattle",
   title: ["Built", "brick", "by brick."],
-  line: "Chicago to the Space Needle, one step at a time.",
+  line: "Chicago to the Space Needle, one brick at a time. Scroll to build it.",
   cta: "Start the build",
 }
 
@@ -37,7 +37,7 @@ export const stops: Stop[] = [
     step: 1,
     place: "Chicago, IL",
     title: "The baseplate.",
-    line: "Every build starts somewhere.",
+    line: "Every build starts somewhere. Mine came with a beanie.",
     stats: [],
     photo: { src: "/journey/chicago.webp", alt: "Brick-built Chicago: Willis Tower, the Bean and the L", caption: "Chicago, in bricks" },
     card: "right",
@@ -47,7 +47,7 @@ export const stops: Stop[] = [
     step: 2,
     place: "Lane Tech · Chicago",
     title: "First lines of code.",
-    line: "One summer of Python, and the decision was made.",
+    line: "Class of 2020. Spent the summer in a Python bootcamp instead of outside.",
     stats: [
       { value: "2020", label: "graduated" },
       { value: "Python", label: "first language" },
@@ -60,7 +60,7 @@ export const stops: Stop[] = [
     step: 3,
     place: "Crown Point, IN",
     title: "Home base. Remote jobs.",
-    line: "Azure networks, AI code review, Figma to React.",
+    line: "Three remote roles, zero commutes, one very tired laptop.",
     stats: [
       { value: "3", label: "remote roles" },
       { value: "2", label: "Azure certs" },
@@ -72,13 +72,13 @@ export const stops: Stop[] = [
     id: "pnw",
     step: 4,
     place: "Purdue Northwest · Hammond",
-    title: "Level up.",
-    line: "Computer science, with high honors. Then west.",
+    title: "Class is in session.",
+    line: "Built a 3D renderer in Prof. Kraft’s graphics class. This site is the sequel.",
     stats: [
-      { value: "3.87", label: "GPA" },
-      { value: "B.S.", label: "computer science" },
+      { value: "3.87", label: "GPA, high honors" },
+      { value: "~20%", label: "finished the CS 30200 scheduler. I did." },
     ],
-    photo: { src: "/journey/pnw.webp", alt: "Brick-built Purdue Northwest campus with a commencement stage", caption: "Purdue Northwest, in bricks" },
+    photo: { src: "/journey/pnw.webp", alt: "Brick-built Purdue Northwest campus with a commencement stage", caption: "CS 45500, in bricks" },
     card: "left",
   },
   {
@@ -86,7 +86,7 @@ export const stops: Stop[] = [
     step: 5,
     place: "Seattle · Amazon",
     title: "Day\u00a01.",
-    line: "First assignment: the front door.",
+    line: "First assignment: the front door. Hundreds of thousands of people walk through it.",
     stats: [
       { value: "8", label: "sign-in screens" },
       { value: "4×", label: "faster releases" },
@@ -98,9 +98,9 @@ export const stops: Stop[] = [
   {
     id: "brazil",
     step: 6,
-    place: "Brazil · Amazon’s build system",
+    place: "Brazil · Amazon",
     title: "The brick factory.",
-    line: "Where every package gets built.",
+    line: "Amazon’s build system. Nothing ships until it says so.",
     stats: [
       { value: "211", label: "code reviews" },
       { value: "46", label: "packages" },
@@ -113,9 +113,9 @@ export const stops: Stop[] = [
   {
     id: "apollo",
     step: 7,
-    place: "Apollo · Amazon’s deploy system",
+    place: "Apollo · Amazon",
     title: "Liftoff.",
-    line: "Keep scrolling.",
+    line: "Amazon’s deploy system. Keep scrolling, and keep your arms inside the rocket.",
     stats: [
       { value: "18", label: "prod deploys" },
       { value: "59", label: "countries" },

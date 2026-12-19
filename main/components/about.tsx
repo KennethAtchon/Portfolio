@@ -25,13 +25,13 @@ export function Experience() {
         {roles.map((r, i) => (
           <li key={`${r.org}-${r.start}`} className="plate p-6 md:p-7">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <div className="flex items-center gap-4">
+              <div className="flex shrink-0 items-center gap-4 sm:w-[260px]">
                 <span className={`step ${i === 0 ? "" : "!bg-white"}`}>{roles.length - i + 1}</span>
                 <p className="label text-ink-3">
                   {r.start} – {r.end}
                 </p>
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                 <h3 className="text-[clamp(1.5rem,2.4vw,28px)] font-extrabold leading-[1.05] tracking-[-0.02em]">{r.title}</h3>
                 <p className="mt-1 text-[16.5px] font-semibold text-ink-2">
                   {r.org} · <span className="font-normal">{r.place}</span>
@@ -40,8 +40,8 @@ export function Experience() {
               </div>
             </div>
             <details className="group mt-5">
-              <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-[16px] font-bold text-blue [&::-webkit-details-marker]:hidden">
-                <span className="grid size-7 place-items-center rounded-md border-2 border-ink bg-yellow text-ink transition-transform group-open:rotate-45">+</span>
+              <summary className="-my-1 flex min-h-11 cursor-pointer list-none items-center gap-3 font-display text-[16px] font-bold text-blue [&::-webkit-details-marker]:hidden">
+                <span className="grid size-8 place-items-center rounded-md border-2 border-ink bg-yellow text-[18px] leading-none text-ink" aria-hidden><span className="transition-transform group-open:rotate-45">+</span></span>
                 <span className="group-open:hidden">Show {r.points.length} build {r.points.length === 1 ? "step" : "steps"}</span>
                 <span className="hidden group-open:inline">Hide the steps</span>
               </summary>
@@ -58,13 +58,13 @@ export function Experience() {
         ))}
         <li className="plate p-6 md:p-7">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div className="flex items-center gap-4">
+            <div className="flex shrink-0 items-center gap-4 sm:w-[260px]">
               <span className="step !bg-white">1</span>
               <p className="label text-ink-3">
                 {education.start} – {education.end}
               </p>
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
               <h3 className="text-[clamp(1.5rem,2.4vw,28px)] font-extrabold leading-[1.05] tracking-[-0.02em]">{education.degree}</h3>
               <p className="mt-1 text-[16.5px] font-semibold text-ink-2">
                 {education.school} · <span className="font-normal">{education.place}</span>
@@ -75,8 +75,8 @@ export function Experience() {
             </div>
           </div>
           <details className="group mt-5">
-            <summary className="flex cursor-pointer list-none items-center gap-3 font-display text-[16px] font-bold text-blue [&::-webkit-details-marker]:hidden">
-              <span className="grid size-7 place-items-center rounded-md border-2 border-ink bg-yellow text-ink transition-transform group-open:rotate-45">+</span>
+            <summary className="-my-1 flex min-h-11 cursor-pointer list-none items-center gap-3 font-display text-[16px] font-bold text-blue [&::-webkit-details-marker]:hidden">
+              <span className="grid size-8 place-items-center rounded-md border-2 border-ink bg-yellow text-[18px] leading-none text-ink" aria-hidden><span className="transition-transform group-open:rotate-45">+</span></span>
               <span className="group-open:hidden">Show coursework, research and certificates</span>
               <span className="hidden group-open:inline">Hide</span>
             </summary>
@@ -108,9 +108,9 @@ export function Toolbox() {
         title="Pieces in the box."
         aside="Every part has been used on something real."
       />
-      <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-2 [scrollbar-width:none] md:mx-0 md:mt-14 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4">
         {toolbox.map((g, i) => (
-          <div key={g.group} className="callout flex flex-col p-5 shadow-[4px_5px_0_var(--ink)]">
+          <div key={g.group} className="callout flex w-[82%] shrink-0 snap-center flex-col p-5 shadow-[4px_5px_0_var(--ink)] md:w-auto">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-[22px] font-extrabold tracking-[-0.02em]">{g.group}</h3>
               <span className="label text-ink-3">Bag {i + 1}</span>

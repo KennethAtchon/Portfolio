@@ -1,11 +1,18 @@
 import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
-import { brickUniforms, buildGrid, plastic } from "../bricks/build"
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
+import { brickUniforms, buildGrid, plastic, setGlossyBricks } from "../bricks/build"
 import { Grid } from "../bricks/grid"
 import { Minifig, type Headgear } from "../bricks/minifig"
 import { createGround, createLights, createSky, createWater, lerpColor, studTexture, type Atmosphere } from "./env"
 import { cloud, mountain, pine, rng, road, roundTree } from "./kit"
-import { apollo, brazil, chicago, crownPoint, laneTech, purdueNorthwest, rainier, seattle, spaceNeedle, type Frame, type Piece } from "./landmarks"
+import { boats, FARMS, farms, flowers, plazaCrowd, streetlights, TOWNS, towns, traffic } from "./extras"
+import { apollo, brazil, chicago, crownPoint, laneTech, rainier, seattle, spaceNeedle, type Frame, type Piece } from "./landmarks"
+import { purdueNorthwest } from "./pnw"
 import { NEEDLE, PLACES, STOPS, VIA, roadX, type V3 } from "./layout"
 
 export type Quality = "high" | "low"
@@ -66,12 +73,13 @@ export class World {
 
   constructor(
     private canvas: HTMLCanvasElement,
-    private opts: { quality: Quality; reducedMotion: boolean; onFirstFrame?: () => void },
+    private opts: { quality: Quality; reducedMotion: boolean; fixedQuality?: boolean; onFirstFrame?: () => void },
   ) {
     this.motion = !opts.reducedMotion
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false })
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.0
+    // Neutral keeps the plastic colours true; ACES greys them out.
+    this.renderer.toneMapping = THREE.NeutralToneMapping
+    this.renderer.toneMappingExposure = 0.92
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
@@ -84,11 +92,13 @@ export class World {
     pmrem.dispose()
     this.scene.fog = this.fog
 
-    const size = opts.quality === "high" ? 2048 : 1024
+    setGlossyBricks(opts.quality === "high")
+    const size = opts.quality === "high" ? 4096 : 1024
     this.lights.sun.shadow.mapSize.set(size, size)
     this.scene.add(this.sky.mesh, this.lights.hemi, this.lights.sun, this.lights.sun.target)
 
     this.build()
+    if (opts.quality === "high") this.setupPost()
 
     // Camera path: every stop, plus a waypoint inside the flight and the launch.
     const cams: THREE.Vector3[] = []
@@ -104,6 +114,28 @@ export class World {
     })
     this.camCurve = new THREE.CatmullRomCurve3(cams, false, "centripetal")
     this.tgtCurve = new THREE.CatmullRomCurve3(tgts, false, "centripetal")
+  }
+
+  private composer: EffectComposer | null = null
+  private bloom: UnrealBloomPass | null = null
+  private gtao: GTAOPass | null = null
+
+  /** Ambient occlusion for the gaps between bricks, and bloom for anything that glows. */
+  private setupPost() {
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
+    const composer = new EffectComposer(this.renderer, target)
+    composer.addPass(new RenderPass(this.scene, this.camera))
+    const gtao = new GTAOPass(this.scene, this.camera, 1, 1)
+    gtao.updateGtaoMaterial({ radius: 2.4, distanceExponent: 1.6, thickness: 1.6, scale: 1.6, samples: 14, distanceFallOff: 1 })
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 })
+    gtao.blendIntensity = 1
+    composer.addPass(gtao)
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.55, 0.92)
+    composer.addPass(bloom)
+    composer.addPass(new OutputPass())
+    this.composer = composer
+    this.bloom = bloom
+    this.gtao = gtao
   }
 
   private place(piece: Piece, at: V3, yaw = 0) {
@@ -141,6 +173,11 @@ export class World {
     this.uplight.position.set(NEEDLE[0] + 40, 150, NEEDLE[2] + 55)
     this.scene.add(this.uplight)
     this.place(rainier(), [-620, 0, -2350])
+    // Life between the landmarks.
+    for (const piece of [traffic(), streetlights(), flowers(), boats(), farms(), towns(), plazaCrowd()]) {
+      this.scene.add(piece.group)
+      this.pieces.push(piece)
+    }
 
     // The mountains you fly over between Indiana and Washington.
     const peaks = new Grid("brick")
@@ -185,6 +222,8 @@ export class World {
       const z = Math.round(150 - r() * 1150)
       if (Math.abs(x - roadX(z)) < 10) continue
       if (keepOut.some(([px, , pz]) => Math.hypot(x - px, z - pz) < 42)) continue
+      if (TOWNS.some(([tx, tz]) => Math.abs(x - tx) < 24 && Math.abs(z - tz) < 20)) continue
+      if (FARMS.some(([fx, fz]) => x > fx - 30 && x < fx + 40 && z > fz - 36 && z < fz + 20)) continue
       if (x > 55 && z > -65 && z < 200) continue
       if (x < -85 && z < -615) continue
       if (PEAKS.some(([mx, mz, mr]) => Math.hypot(x - mx * 2, z - mz * 2) < mr * 2 + 4)) continue
@@ -298,6 +337,11 @@ export class World {
     this.size = { w, h }
     this.portrait = w / h < 0.8
     this.renderer.setSize(w, h, false)
+    if (this.composer) {
+      // The scene target is multisampled; 1.5× is plenty and keeps AO affordable on retina screens.
+      this.composer.setPixelRatio(Math.min(this.dpr, 1.5))
+      this.composer.setSize(w, h)
+    }
     this.camera.aspect = w / h
     // Wider field of view on tall screens so the landmarks still fit.
     this.camera.fov = w / h < 0.8 ? 58 : 42
@@ -377,7 +421,7 @@ export class World {
       look.set(...this.override.target)
     } else if (this.portrait) {
       // Tall screens are narrow: turn toward the diorama beside the road (it sits opposite the card).
-      const aim = (k: number) => (k === 0 || k === n ? 0 : STOPS[k].card === "left" ? 1 : -1)
+      const aim = (k: number) => STOPS[k].portraitAim ?? (k === 0 || k === n ? 0 : STOPS[k].card === "left" ? 1 : -1)
       const dx = (aim(i) + (aim(i + 1) - aim(i)) * e) * 8
       look.x += dx
       this.camera.position.x += dx * 0.35
@@ -428,7 +472,13 @@ export class World {
     const f: Frame = { t: this.clock, dt, p, motion: this.motion }
     for (const piece of this.pieces) piece.update?.(f)
 
-    this.renderer.render(this.scene, this.camera)
+    if (this.composer && this.bloom) {
+      // Daylight whites stay crisp; at night windows, lamps, fireworks and the flame glow.
+      const dark = Math.max(0, atmo.night - 0.4) / 0.6
+      this.bloom.strength = 0.08 + dark * 0.8
+      this.bloom.threshold = 1.3 - dark * 0.55
+      this.composer.render(dt)
+    } else this.renderer.render(this.scene, this.camera)
     if (this.firstFrame) {
       this.firstFrame = false
       this.opts.onFirstFrame?.()
@@ -451,6 +501,8 @@ export class World {
       visible = t < 0.2 || t > 0.8
       this.kenPos.set(...(t < 0.5 ? from.ken : to.ken))
     }
+    // At a stop where he goes inside, the diorama has its own minifig: hide the walker there.
+    if ((from.inside && t < 0.12) || (to.inside && t > 0.88)) visible = false
     const moved = this.kenPos.distanceTo(prev)
     const walking = visible && moved > 0.02 && moved < 5
     const gear = (t < 0.5 ? from : to).gear
@@ -532,17 +584,22 @@ export class World {
     this.lights.hemi.color.setHex(a.top).lerp(WHITE, 0.55)
     this.fog.color.setHex(a.fog)
     this.scene.environmentIntensity = 1 - a.night * 0.82
-    this.uplight.intensity = Math.max(0, a.night - 0.5) * 2 * 6000
+    this.uplight.intensity = Math.max(0, a.night - 0.75) * 4 * 6000
     brickUniforms.uNight.value = a.night
   }
 
   /** Drop the pixel ratio if frames are slow. */
   private adapt(dt: number) {
+    if (this.opts.fixedQuality) return
     this.frameTimes.push(dt)
     if (this.frameTimes.length < 90) return
     const avg = this.frameTimes.reduce((s, x) => s + x, 0) / this.frameTimes.length
     this.frameTimes = []
-    if (avg > 1 / 40 && this.dpr > 1) {
+    if (avg > 1 / 40 && this.composer) {
+      // First thing to go when frames are slow: the post-processing.
+      this.composer.dispose()
+      this.composer = null
+    } else if (avg > 1 / 40 && this.dpr > 1) {
       this.dpr = Math.max(1, this.dpr - 0.25)
       this.renderer.setPixelRatio(this.dpr)
       this.resize(this.size.w, this.size.h)

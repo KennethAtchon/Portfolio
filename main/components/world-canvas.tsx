@@ -78,12 +78,14 @@ export function WorldCanvas() {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const coarse = window.matchMedia("(pointer: coarse)").matches
-    const quality = coarse || window.innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) <= 4 ? "low" : "high"
+    // ?q=high or ?q=low forces a quality level (handy for testing and screenshots).
+    const forced = new URLSearchParams(window.location.search).get("q")
+    const quality = forced === "high" || forced === "low" ? forced : coarse || window.innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) <= 4 ? "low" : "high"
 
     import("@/lib/world/engine")
       .then(({ World }) => {
         if (disposed) return
-        world = new World(canvas, { quality, reducedMotion, onFirstFrame: () => setState("ready") })
+        world = new World(canvas, { quality, reducedMotion, fixedQuality: !!forced, onFirstFrame: () => setState("ready") })
         if (process.env.NODE_ENV !== "production") (window as unknown as { __world: World }).__world = world
         onResize()
         world.start()

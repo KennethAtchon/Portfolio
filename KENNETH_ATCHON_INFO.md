@@ -120,6 +120,13 @@ Supported senior Azure admins in developing and maintaining private and hybrid c
 
 Graduated with high honors (GPA: 3.87) in Computer Science, completing a curriculum that included courses in Data Structures, Algorithms, Operating Systems, Database Management, and Software Engineering. Education provided a strong foundation in both theoretical concepts and practical applications, preparing for a dynamic career in technology.
 
+**Courses named on the site** (from the headers of Ken's own homework in `oldcode/downloads/` and the
+assignment pages bundled with it):
+- CS 30200: a process scheduler simulator in C++ (CPU, disk and TTY queues; due Feb 13, 2023). Ken's notes say
+  maybe 20% of the class finished it.
+- CS 33600 Network Programming (Spring 2024, Prof. Roger L. Kraft): an HTTP server and web app in Java.
+- CS 45500 Computer Graphics (Prof. Roger L. Kraft's renderer framework): a software 3D renderer in Java.
+
 ## About Me
 
 I'm Kenneth Atchon, a Software Engineer with expertise in full-stack web development, mobile development, and cloud-based solutions. With a Bachelor's degree in Computer Science from Purdue University Northwest, I've developed and deployed dynamic web applications using React JS, React Native, AWS, MySQL, and MongoDB.

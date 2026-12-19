@@ -2,6 +2,7 @@ import * as THREE from "three"
 import { brickMaterials, buildGrid, plastic } from "../bricks/build"
 import { Grid } from "../bricks/grid"
 import { PALETTE, type ColorName } from "../bricks/palette"
+import { buildCrowd, outfit, type CrowdFig } from "../bricks/crowd"
 import { printedSign } from "../bricks/print"
 import { chicagoFlag, pine, rng, roundTree, tower, waveFlag } from "./kit"
 
@@ -74,6 +75,14 @@ export function baseplate(x: number, z: number, w: number, d: number, color: Col
     }
   }
   return g
+}
+
+/** Scatter people over rectangular areas, facing about the given way. */
+function people(group: THREE.Group, seed: number, areas: [number, number, number, number, number][], extra: Partial<CrowdFig> = {}) {
+  const r = rng(seed)
+  const figs: CrowdFig[] = []
+  for (const [x, z, w, d, n] of areas) for (let i = 0; i < n; i++) figs.push({ x: x + r() * w, z: z + r() * d, yaw: (r() - 0.5) * 2.4, ...outfit(r), ...extra })
+  group.add(buildCrowd(figs))
 }
 
 // ─── Space Needle ────────────────────────────────────────────────────────────────────────────────────
@@ -306,6 +315,11 @@ export function chicago(): Piece {
     return { x: 3, z: 3, a: 0 }
   }
 
+  people(group, 3, [
+    [-27, 5, 20, 16, 9],
+    [-28, -1, 56, 2, 4],
+    [4, 23, 20, 2, 4],
+  ])
   return {
     group,
     update: ({ t, motion }) => {
@@ -369,6 +383,10 @@ export function laneTech(): Piece {
   ])
     roundTree(trees, x, 0, z, 2.4)
   add(group, trees)
+  people(group, 4, [
+    [-20, 16, 40, 12, 10],
+    [-6, 9, 12, 4, 4],
+  ])
   return { group }
 }
 
@@ -388,7 +406,7 @@ export function crownPoint(): Piece {
   const trim = { color: "white" as ColorName, every: 4 }
   tower(g, -12, 0, -8, 24, 10, 16, red, { every: 2, rows: 2, band: trim, roof: "darkGray" })
   // Hipped roof.
-  for (let i = 1; i <= 3; i++) g.box(-12 + i * 2, 10 + i, -8 + i * 2, 24 - i * 4, 1, 16 - i * 4, "darkGray")
+  g.hipRoof(-13, 10, -9, 26, 18, "darkGray", 3)
   // Clock tower.
   tower(g, -3, 11, -3, 6, 12, 6, red, { every: 6, band: trim, roof: "white" })
   for (let i = 0; i < 3; i++) g.box(-2 + i, 24 + i, -2 + i, 4 - i * 2, 1, 4 - i * 2, "darkGray")
@@ -437,79 +455,12 @@ export function crownPoint(): Piece {
   add(group, trees)
 
   sign(group, "CROWN POINT, IN", 0, PLATE + 1.6, 26.6, { w: 13, h: 2.2, bg: "#237841", fg: "#ffffff", border: "#ffffff" })
-  return { group }
-}
-
-// ─── Purdue University Northwest ─────────────────────────────────────────────────────────────────────
-
-export function purdueNorthwest(): Piece {
-  const group = new THREE.Group()
-  const base = baseplate(-28, -16, 56, 46, "green")
-  base.box(-4, 0, -2, 8, 1, 32, "lightGray", true)
-  base.box(-26, 0, 14, 52, 1, 4, "lightGray", true)
-  add(group, base, 0)
-
-  const g = new Grid("brick")
-  tower(g, -24, 0, -13, 20, 8, 11, "lightGray", { win: "windowBlue", every: 2, band: { color: "gold", every: 8 }, roof: "darkGray" })
-  tower(g, -4, 0, -13, 12, 11, 12, "black", { win: "windowBlue", every: 2, roof: "black" })
-  tower(g, 8, 0, -13, 18, 7, 11, "tan", { win: "windowBlue", every: 2, band: { color: "gold", every: 7 }, roof: "darkGray" })
-  // Commencement stage in black and gold.
-  g.box(-9, 0, 4, 18, 1, 7, "black")
-  for (let i = 0; i < 7; i++) {
-    const y = Math.round(Math.sin((i / 6) * Math.PI) * 6)
-    g.box(-9 + i * 3, 1, 4, 1, 1 + y, 1, i % 2 ? "gold" : "black")
-  }
-  g.box(-1, 1, 8, 2, 2, 1, "brown")
-  add(group, g)
-
-  sign(group, "PURDUE NORTHWEST", -14, PLATE + 6 * B, -1.8, { w: 16, h: 2.2, bg: "#1b1b1b", fg: "#cfb991" })
-  const board = sign(group, "", 17, PLATE + 6.5, 10, { w: 9, h: 5, bg: "#111111", fg: "#cfb991", lines: ["GPA 3.87", "HIGH HONORS"], border: "#cfb991" })
-  board.rotation.y = -0.5
-  const legM = plastic("darkGray")
-  for (const dx of [-3, 3]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.5), legM)
-    leg.position.set(17 + dx * Math.cos(0.5), PLATE + 2, 10 + dx * Math.sin(0.5))
-    group.add(leg)
-  }
-
-  const trees = new Grid("brick")
-  for (const [x, z] of [
-    [-26, 4],
-    [-24, 26],
-    [24, 26],
-    [-13, 26],
-    [26, -2],
+  people(group, 5, [
+    [-19, -14, 38, 6, 5],
+    [-19, 10, 38, 8, 6],
+    [-27, 19, 54, 2, 4],
   ])
-    roundTree(trees, x, 0, z, 2.3)
-  add(group, trees)
-
-  // Mortarboards in the air.
-  const caps: THREE.Group[] = []
-  const capM = plastic("black")
-  const tasselM = plastic("gold")
-  for (let i = 0; i < 9; i++) {
-    const c = new THREE.Group()
-    c.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 1.4), capM))
-    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.4, 10), capM)
-    k.position.y = -0.25
-    const ts = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.6, 0.1), tasselM)
-    ts.position.set(0.6, -0.3, 0.6)
-    c.add(k, ts)
-    c.userData = { x: -8 + (i % 5) * 4, z: 2 + Math.floor(i / 5) * 4, ph: i * 1.7 }
-    caps.push(c)
-    group.add(c)
-  }
-  return {
-    group,
-    update: ({ t, motion }) => {
-      const tt = motion ? t : 0
-      caps.forEach((c) => {
-        const { x, z, ph } = c.userData as { x: number; z: number; ph: number }
-        c.position.set(x + Math.sin(tt * 0.7 + ph) * 1.5, PLATE + 14 + Math.sin(tt * 1.3 + ph) * 3, z + Math.cos(tt * 0.6 + ph))
-        c.rotation.set(Math.sin(tt + ph) * 0.6, tt * 1.4 + ph, Math.cos(tt * 0.8 + ph) * 0.5)
-      })
-    },
-  }
+  return { group }
 }
 
 // ─── Seattle, Day 1: towers and the Spheres ────────────────────────────────────────────────────────
@@ -583,6 +534,10 @@ export function seattle(): Piece {
     group.add(s)
   }
   sign(group, "DAY 1", 20.5, PLATE + 5 * B + 1.2, 9.2, { w: 7, h: 2.4, bg: "#f4f4f4", fg: "#1b2a34", border: "#1b2a34" })
+  people(group, 6, [
+    [-19, -3, 28, 20, 10],
+    [10, 14, 14, 8, 4],
+  ])
   return { group }
 }
 
@@ -658,6 +613,10 @@ export function brazil(): Piece {
   const s = new THREE.Vector3()
   const beltY = PLATE + 3 * B + 0.55
 
+  people(group, 7, [
+    [-24, 4, 18, 14, 5],
+    [6, 8, 16, 10, 4],
+  ], { hair: "yellow" })
   return {
     group,
     update: ({ t, motion }) => {
@@ -794,6 +753,10 @@ export function apollo(): Piece {
   const v = new THREE.Vector3()
   const s = new THREE.Vector3()
 
+  people(group, 8, [
+    [-24, -6, 16, 8, 5],
+    [-12, 8, 20, 12, 3],
+  ], { torso: "white" })
   return {
     group,
     update: ({ t, p }) => {
