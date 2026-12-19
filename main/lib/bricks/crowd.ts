@@ -108,6 +108,7 @@ export function buildCrowd(figs: CrowdFig[], shadows = true): THREE.Group {
     mesh.castShadow = shadows
     mesh.receiveShadow = shadows
     mesh.computeBoundingSphere()
+    mesh.userData.detail = true
     group.add(mesh)
   }
 

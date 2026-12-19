@@ -5,25 +5,35 @@ import type { World } from "@/lib/world/engine"
 
 // The 3D world behind the journey. It reads scroll position from the `[data-stop]` sections on the page:
 // when a section's middle crosses the middle of the viewport, the camera arrives at that stop.
-// The canvas is decorative; every word is in the HTML.
+// The canvas is decorative; every word is in the HTML. A loader covers the first seconds with real
+// progress while the world is built piece by piece.
 
-function webglAvailable() {
-  try {
-    const c = document.createElement("canvas")
-    return !!(c.getContext("webgl2") || c.getContext("webgl"))
-  } catch {
-    return false
-  }
-}
+// Start downloading the engine as soon as this module runs, not after the first render.
+const engine = typeof window === "undefined" ? null : import("@/lib/world/engine")
 
 export function WorldCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [state, setState] = useState<"loading" | "ready" | "fallback">("loading")
+  const [load, setLoad] = useState({ p: 0.04, label: "Unboxing the bricks" })
+  const [skipped, setSkipped] = useState(false)
+  const booting = state === "loading" && !skipped
+
+  // Keep the page at the start while the loader is up; give up waiting after 15 seconds.
+  useEffect(() => {
+    if (!booting) return
+    const html = document.documentElement
+    html.style.overflow = "hidden"
+    const timer = window.setTimeout(() => setSkipped(true), 15000)
+    return () => {
+      html.style.overflow = ""
+      window.clearTimeout(timer)
+    }
+  }, [booting])
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    if (!webglAvailable()) {
+    if (!engine || !("WebGLRenderingContext" in window)) {
       setState("fallback")
       return
     }
@@ -82,13 +92,19 @@ export function WorldCanvas() {
     const forced = new URLSearchParams(window.location.search).get("q")
     const quality = forced === "high" || forced === "low" ? forced : coarse || window.innerWidth < 900 || (navigator.hardwareConcurrency ?? 8) <= 4 ? "low" : "high"
 
-    import("@/lib/world/engine")
-      .then(({ World }) => {
+    engine
+      .then(async ({ World }) => {
         if (disposed) return
-        world = new World(canvas, { quality, reducedMotion, fixedQuality: !!forced, onFirstFrame: () => setState("ready") })
-        if (process.env.NODE_ENV !== "production") (window as unknown as { __world: World }).__world = world
+        const w = new World(canvas, { quality, reducedMotion, fixedQuality: !!forced, onFirstFrame: () => setState("ready") })
+        world = w
+        if (process.env.NODE_ENV !== "production") (window as unknown as { __world: World }).__world = w
         onResize()
-        world.start()
+        await w.load((p, label) => {
+          if (!disposed) setLoad({ p: 0.08 + p * 0.92, label })
+        })
+        if (disposed) return
+        onResize()
+        w.start()
       })
       .catch(() => setState("fallback"))
 
@@ -129,14 +145,31 @@ export function WorldCanvas() {
     }
   }, [])
 
+  const pct = Math.round(load.p * 100)
   return (
-    <div className="world" data-state={state} aria-hidden>
-      <canvas ref={canvasRef} className="world-canvas" />
-      <div className="world-fallback" />
-      <div className="world-loader">
-        <span className="loader-brick" />
-        <span className="loader-text">Snapping bricks together…</span>
+    <>
+      <div className="world" data-state={state} aria-hidden>
+        <canvas ref={canvasRef} className="world-canvas" />
+        <div className="world-fallback" />
       </div>
-    </div>
+      <div className="boot" data-done={!booting} role="progressbar" aria-label="Loading the 3D world" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-hidden={!booting}>
+        <div className="boot-inner">
+          <p className="label">Kenneth Atchon · built brick by brick</p>
+          <div className="boot-brick" style={{ ["--p" as string]: load.p }} aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="boot-stud" data-on={load.p > (i + 1) / 5} />
+            ))}
+          </div>
+          <p className="boot-label">{load.label}…</p>
+          <p className="boot-pct">{pct}%</p>
+          <button type="button" className="boot-skip" onClick={() => setSkipped(true)} tabIndex={booting ? 0 : -1}>
+            Skip
+          </button>
+        </div>
+      </div>
+      <noscript>
+        <style>{".boot{display:none}.rise,.snap{animation-play-state:running!important}"}</style>
+      </noscript>
+    </>
   )
 }

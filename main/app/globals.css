@@ -282,51 +282,105 @@
 .world[data-state="fallback"] .world-fallback {
   display: block;
 }
-.world[data-state="fallback"] .world-canvas,
-.world[data-state="fallback"] .world-loader {
+.world[data-state="fallback"] .world-canvas {
   display: none;
 }
-.world-loader {
-  position: absolute;
-  left: 50%;
-  bottom: 40px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  background: #fff;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  transition: opacity 0.5s ease;
+
+/* ── The loader: a 2×4 brick that fills in as the world is built ───────────────────────────────── */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: var(--yellow);
+  transition:
+    transform 0.75s cubic-bezier(0.7, 0, 0.2, 1),
+    visibility 0s linear 0.75s;
+  /* If scripts never run, don't trap anyone behind it. */
+  animation: boot-giveup 0s linear 16s forwards;
 }
-.world[data-state="ready"] .world-loader {
-  opacity: 0;
+.boot[data-done="true"] {
+  transform: translateY(-101%);
+  visibility: hidden;
   pointer-events: none;
 }
-.loader-brick {
-  width: 26px;
-  height: 14px;
-  background: var(--red);
-  border: 2px solid var(--ink);
-  border-radius: 3px;
+@keyframes boot-giveup {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+.boot-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+.boot-brick {
   position: relative;
-  animation: hop 0.8s ease-in-out infinite;
+  width: min(300px, 70vw);
+  height: 112px;
+  margin-top: 26px;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 9px 0 var(--ink);
+  background:
+    linear-gradient(90deg, var(--red) calc(var(--p, 0) * 100%), #fff calc(var(--p, 0) * 100%)) no-repeat;
+  transition: background 0.4s ease;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 6%;
 }
-.loader-brick::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: 3px;
-  width: 16px;
-  height: 4px;
-  background: radial-gradient(circle, var(--red) 0 3px, transparent 3.5px) 0 0 / 8px 4px repeat-x;
+.boot-stud {
+  position: relative;
+  top: -26px;
+  width: 17%;
+  height: 22px;
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  background: #fff;
+  transform: translateY(6px);
+  transition:
+    background 0.25s ease,
+    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-@keyframes hop {
-  50% {
-    transform: translateY(-6px) rotate(-6deg);
+.boot-stud[data-on="true"] {
+  background: var(--red);
+  transform: none;
+}
+.boot-label {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  letter-spacing: -0.02em;
+  min-height: 1.3em;
+}
+.boot-pct {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.boot-skip {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 10px 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .boot[data-done="true"] {
+    transform: none;
+    opacity: 0;
   }
 }
 
@@ -407,4 +461,9 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* The hero's entrance plays once the loader has lifted, not underneath it. */
+body:has(.boot[data-done="false"]) :is(.rise, .snap) {
+  animation-play-state: paused;
 }

@@ -201,6 +201,7 @@ export function buildGrid(grid: Grid, opts: BuildOptions = {}): THREE.Group {
       })
       mesh.receiveShadow = shadows && kind === "solid"
       mesh.computeBoundingSphere()
+      mesh.userData.detail = true
       group.add(mesh)
     }
   }

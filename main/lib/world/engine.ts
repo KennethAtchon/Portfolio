@@ -1,11 +1,9 @@
 import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
+import type { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
+import type { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
+import type { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
-import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
 import { brickUniforms, buildGrid, plastic, setGlossyBricks } from "../bricks/build"
 import { Grid } from "../bricks/grid"
 import { Minifig, type Headgear } from "../bricks/minifig"
@@ -17,6 +15,7 @@ import { purdueNorthwest } from "./pnw"
 import { dwell, elevatorAt, NEEDLE, PLACES, rideCamera, STOPS, VIA, roadX, type V3 } from "./layout"
 
 export type Quality = "high" | "low"
+export type LoadProgress = (fraction: number, label: string) => void
 
 // Peaks between Indiana and Washington, in half-scale grid units: x, z, radius, height.
 const PEAKS: [number, number, number, number][] = [
@@ -32,9 +31,16 @@ const PEAKS: [number, number, number, number][] = [
 // Monorail from Day 1 toward the Needle: start and end z.
 const MONO = [-660, -742]
 
+// Pixels the post-processing chain may draw per frame (about 1440×900 at 1.7×), and without it.
+const PIXEL_BUDGET = { post: 2.4e6, direct: 3.8e6 }
+// Beyond this distance studs, minifigs and other small parts are smaller than a pixel: skip them.
+const DETAIL_FAR = { high: 190, low: 140 }
+
 const v = (a: V3) => new THREE.Vector3(...a)
 const WHITE = new THREE.Color(0xffffff)
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
+/** Let the browser paint (and the loader animate) between build steps. */
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
 
 export class World {
   private renderer: THREE.WebGLRenderer
@@ -46,6 +52,7 @@ export class World {
   private stopIndex: number[] = []
   private kens = new Map<Headgear, Minifig>()
   private kenPos = new THREE.Vector3()
+  private kenPrev = new THREE.Vector3()
   private kenYaw = 0
   private plane = new THREE.Group()
   private clouds: THREE.Object3D[] = []
@@ -67,6 +74,8 @@ export class World {
   private frameTimes: number[] = []
   private running = false
   private paused = false
+  private loaded = false
+  private warming = false
   readonly motion: boolean
 
   constructor(
@@ -74,8 +83,11 @@ export class World {
     private opts: { quality: Quality; reducedMotion: boolean; fixedQuality?: boolean; onFirstFrame?: () => void },
   ) {
     this.motion = !opts.reducedMotion
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false })
+    // The post-processing chain does its own anti-aliasing, so only the direct path asks for MSAA.
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: opts.quality !== "high", powerPreference: "high-performance", alpha: false })
     // Neutral keeps the plastic colours true; ACES greys them out.
+    // Checking each shader for errors makes the browser wait for it to compile; skip that in production.
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"
     this.renderer.toneMapping = THREE.NeutralToneMapping
     this.renderer.toneMappingExposure = 0.92
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -84,21 +96,13 @@ export class World {
     this.maxDpr = opts.quality === "high" ? 2 : 1.5
     this.dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr)
     this.renderer.setPixelRatio(this.dpr)
-
-    const pmrem = new THREE.PMREMGenerator(this.renderer)
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-    pmrem.dispose()
     this.scene.fog = this.fog
-
     setGlossyBricks(opts.quality === "high")
-    const size = opts.quality === "high" ? 4096 : 1024
+    const size = opts.quality === "high" ? 2048 : 1024
     this.lights.sun.shadow.mapSize.set(size, size)
     this.scene.add(this.sky.mesh, this.lights.hemi, this.lights.sun, this.lights.sun.target)
 
-    this.build()
-    if (opts.quality === "high") this.setupPost()
-
-    // Camera path: every stop, plus a waypoint inside the flight and the launch.
+    // Camera path: every stop, plus extra waypoints inside some transitions.
     const cams: THREE.Vector3[] = []
     const tgts: THREE.Vector3[] = []
     STOPS.forEach((s, i) => {
@@ -114,26 +118,117 @@ export class World {
     this.tgtCurve = new THREE.CatmullRomCurve3(tgts, false, "centripetal")
   }
 
+  /**
+   * Build the world a piece at a time, yielding between pieces so the page stays responsive and the
+   * loader can show real progress. Shaders compile before the first frame, in parallel where the GPU
+   * driver allows it, so the first scroll doesn't stutter.
+   */
+  async load(onProgress: LoadProgress = () => {}) {
+    const steps: [string, () => void][] = [
+      ["Laying the baseplate", () => this.buildGround()],
+      ["Building Chicago", () => this.place(chicago(), PLACES.chicago.at, PLACES.chicago.yaw)],
+      ["Building Lane Tech", () => this.place(laneTech(), PLACES.laneTech.at, PLACES.laneTech.yaw)],
+      ["Building Crown Point", () => this.place(crownPoint(), PLACES.crownPoint.at, PLACES.crownPoint.yaw)],
+      ["Building Purdue Northwest", () => this.place(purdueNorthwest(), PLACES.pnw.at, PLACES.pnw.yaw)],
+      ["Building Seattle", () => this.place(seattle(), PLACES.seattle.at, PLACES.seattle.yaw)],
+      ["Building Brazil", () => this.place(brazil(), PLACES.brazil.at, PLACES.brazil.yaw)],
+      ["Building Apollo", () => this.place(apollo(), PLACES.apollo.at, PLACES.apollo.yaw)],
+      ["Building the Space Needle", () => this.buildNeedle()],
+      ["Raising the mountains", () => this.buildMountains()],
+      ["Planting trees", () => this.buildTrees()],
+      ["Building towns and farms", () => this.addAll([towns(), farms()])],
+      ["Starting the traffic", () => this.buildLife()],
+      ["Hanging the clouds", () => this.buildSky()],
+    ]
+    const total = steps.length + 2
+    for (let i = 0; i < steps.length; i++) {
+      onProgress(i / total, steps[i][0])
+      await nextFrame()
+      steps[i][1]()
+    }
+    if (this.opts.quality === "high") {
+      onProgress(steps.length / total, "Polishing the plastic")
+      await this.setupPost()
+    }
+    onProgress((steps.length + 1) / total, "Warming up the GPU")
+    await nextFrame()
+    this.scene.updateMatrixWorld(true)
+    this.collectDetail()
+    // Things that start hidden still need their shaders ready.
+    const hidden = [this.plane, this.fireworks, this.notes]
+    for (const o of hidden) o.visible = true
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera)
+    } catch {
+      this.renderer.compile(this.scene, this.camera)
+    }
+    for (const o of hidden) o.visible = false
+    // Draw once while the loader still covers the page: geometry uploads, the shadow map and the
+    // post passes' shaders all land here instead of stuttering the reveal.
+    this.progress = this.target
+    const first = this.firstFrame
+    this.firstFrame = false
+    this.warming = true
+    this.frame(0)
+    this.warming = false
+    this.firstFrame = first
+    await this.gpuDone()
+    this.loaded = true
+    onProgress(1, "Ready")
+  }
+
+  /** Wait, without blocking the page, until the GPU has worked through everything sent so far. */
+  private async gpuDone(limit = 6000) {
+    const gl = this.renderer.getContext()
+    if (typeof WebGL2RenderingContext === "undefined" || !(gl instanceof WebGL2RenderingContext)) return nextFrame()
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    if (!sync) return nextFrame()
+    gl.flush()
+    const start = performance.now()
+    while (performance.now() - start < limit) {
+      await nextFrame()
+      const status = gl.clientWaitSync(sync, 0, 0)
+      if (status !== gl.TIMEOUT_EXPIRED) break
+    }
+    gl.deleteSync(sync)
+  }
+
   private composer: EffectComposer | null = null
   private bloom: UnrealBloomPass | null = null
   private gtao: GTAOPass | null = null
 
-  /** Ambient occlusion for the gaps between bricks, and bloom for anything that glows. */
-  private setupPost() {
-    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 })
+  /**
+   * Ambient occlusion for the gaps between bricks, bloom for anything that glows, SMAA for edges.
+   * Loaded on demand, so phones never download it. One plain half-float target (no MSAA): about a
+   * quarter of the memory a 4× multisampled chain needs. AO runs at half resolution.
+   */
+  private async setupPost() {
+    const [{ EffectComposer }, { RenderPass }, { GTAOPass }, { UnrealBloomPass }, { OutputPass }, { SMAAPass }] = await Promise.all([
+      import("three/examples/jsm/postprocessing/EffectComposer.js"),
+      import("three/examples/jsm/postprocessing/RenderPass.js"),
+      import("three/examples/jsm/postprocessing/GTAOPass.js"),
+      import("three/examples/jsm/postprocessing/UnrealBloomPass.js"),
+      import("three/examples/jsm/postprocessing/OutputPass.js"),
+      import("three/examples/jsm/postprocessing/SMAAPass.js"),
+    ])
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })
     const composer = new EffectComposer(this.renderer, target)
     composer.addPass(new RenderPass(this.scene, this.camera))
     const gtao = new GTAOPass(this.scene, this.camera, 1, 1)
-    gtao.updateGtaoMaterial({ radius: 2.4, distanceExponent: 1.6, thickness: 1.6, scale: 1.6, samples: 14, distanceFallOff: 1 })
-    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 })
+    const setSize = gtao.setSize.bind(gtao)
+    gtao.setSize = (w: number, h: number) => setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)))
+    gtao.updateGtaoMaterial({ radius: 2.4, distanceExponent: 1.6, thickness: 1.6, scale: 1.6, samples: 12, distanceFallOff: 1 })
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 10 })
     gtao.blendIntensity = 1
     composer.addPass(gtao)
     const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.55, 0.92)
     composer.addPass(bloom)
     composer.addPass(new OutputPass())
+    composer.addPass(new SMAAPass())
     this.composer = composer
     this.bloom = bloom
     this.gtao = gtao
+    this.resize(this.size.w, this.size.h)
   }
 
   private place(piece: Piece, at: V3, yaw = 0) {
@@ -143,47 +238,80 @@ export class World {
     this.pieces.push(piece)
   }
 
-  private build() {
+  private addAll(pieces: Piece[]) {
+    for (const piece of pieces) {
+      this.scene.add(piece.group)
+      this.pieces.push(piece)
+    }
+  }
+
+  private buildGround() {
+    const pmrem = new THREE.PMREMGenerator(this.renderer)
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+    pmrem.dispose()
     const studs = studTexture()
     this.scene.add(createGround(studs))
-
     const lake = createWater(380, 260, studs)
     lake.position.set(250, 0.12, 70)
     const bay = createWater(460, 760, studs)
     bay.position.set(-320, 0.12, -1000)
     this.scene.add(lake, bay)
-
     // Road from Chicago to the Needle.
     const roadGrid = new Grid("plate")
     const pts: [number, number][] = []
     for (let z = 170; z >= -932; z -= 4) pts.push([roadX(z), z])
     road(roadGrid, pts, 8)
     this.scene.add(buildGrid(roadGrid, { studs: false }))
+    this.kenPos.set(...STOPS[0].ken)
+    this.kenPrev.copy(this.kenPos)
+  }
 
-    this.place(chicago(), PLACES.chicago.at, PLACES.chicago.yaw)
-    this.place(laneTech(), PLACES.laneTech.at, PLACES.laneTech.yaw)
-    this.place(crownPoint(), PLACES.crownPoint.at, PLACES.crownPoint.yaw)
-    this.place(purdueNorthwest(), PLACES.pnw.at, PLACES.pnw.yaw)
-    this.place(seattle(), PLACES.seattle.at, PLACES.seattle.yaw)
-    this.place(brazil(), PLACES.brazil.at, PLACES.brazil.yaw)
-    this.place(apollo(), PLACES.apollo.at, PLACES.apollo.yaw)
+  private buildNeedle() {
     this.place(spaceNeedle(), NEEDLE)
     this.uplight.position.set(NEEDLE[0] + 40, 150, NEEDLE[2] + 55)
     this.scene.add(this.uplight)
-    this.place(rainier(), [-620, 0, -2350])
-    // Life between the landmarks.
-    for (const piece of [traffic(), streetlights(), flowers(), boats(), farms(), towns(), plazaCrowd()]) {
-      this.scene.add(piece.group)
-      this.pieces.push(piece)
-    }
+  }
 
+  private buildMountains() {
+    this.place(rainier(), [-620, 0, -2350])
     // The mountains you fly over between Indiana and Washington.
     const peaks = new Grid("brick")
     PEAKS.forEach(([x, z, r, h], i) => mountain(peaks, x, z, r, h, 0.5, i + 3))
     const pk = buildGrid(peaks, { studs: false })
     pk.scale.setScalar(2)
     this.scene.add(pk)
+  }
 
+  /** Trees in 160-stud chunks, so off-screen chunks are culled and far ones drop their studs. */
+  private buildTrees() {
+    const chunks = new Map<string, Grid>()
+    const r = rng(11)
+    const keepOut = [...Object.values(PLACES).map((p) => p.at), NEEDLE]
+    let planted = 0
+    for (let i = 0; i < 4000 && planted < 300; i++) {
+      const x = Math.round((r() - 0.5) * 520)
+      const z = Math.round(150 - r() * 1150)
+      if (Math.abs(x - roadX(z)) < 10) continue
+      if (keepOut.some(([px, , pz]) => Math.hypot(x - px, z - pz) < 42)) continue
+      if (TOWNS.some(([tx, tz]) => Math.abs(x - tx) < 24 && Math.abs(z - tz) < 20)) continue
+      if (FARMS.some(([fx, fz]) => x > fx - 30 && x < fx + 40 && z > fz - 36 && z < fz + 20)) continue
+      if (x > 55 && z > -65 && z < 200) continue
+      if (x < -85 && z < -615) continue
+      if (PEAKS.some(([mx, mz, mr]) => Math.hypot(x - mx * 2, z - mz * 2) < mr * 2 + 4)) continue
+      if (Math.abs(x + 24) < 5 && z < MONO[0] + 5 && z > MONO[1] - 5) continue
+      const k = `${Math.floor(x / 160)},${Math.floor(z / 160)}`
+      let trees = chunks.get(k)
+      if (!trees) chunks.set(k, (trees = new Grid("brick")))
+      if (z < -430) pine(trees, x, 0, z, r() < 0.4 ? 2 : 1)
+      else if (r() < 0.25) pine(trees, x, 0, z)
+      else roundTree(trees, x, 0, z, 2 + r() * 1.2, r() < 0.5 ? "brightGreen" : "green")
+      planted++
+    }
+    for (const trees of chunks.values()) this.scene.add(buildGrid(trees, { shadows: this.opts.quality === "high" }))
+  }
+
+  private buildLife() {
+    this.addAll([traffic(), streetlights(), flowers(), boats(), plazaCrowd()])
     // Monorail from Day 1 to the Needle.
     const mono = new Grid("brick")
     for (let z = MONO[0]; z >= MONO[1]; z--) {
@@ -209,30 +337,9 @@ export class World {
         monoTrain.position.z = MONO[0] - 10 - u * (MONO[0] - MONO[1] - 20)
       },
     })
+  }
 
-    // Trees: broadleaf in the Midwest, evergreens in the Pacific Northwest.
-    const trees = new Grid("brick")
-    const r = rng(11)
-    const keepOut = [...Object.values(PLACES).map((p) => p.at), NEEDLE]
-    let planted = 0
-    for (let i = 0; i < 4000 && planted < 300; i++) {
-      const x = Math.round((r() - 0.5) * 520)
-      const z = Math.round(150 - r() * 1150)
-      if (Math.abs(x - roadX(z)) < 10) continue
-      if (keepOut.some(([px, , pz]) => Math.hypot(x - px, z - pz) < 42)) continue
-      if (TOWNS.some(([tx, tz]) => Math.abs(x - tx) < 24 && Math.abs(z - tz) < 20)) continue
-      if (FARMS.some(([fx, fz]) => x > fx - 30 && x < fx + 40 && z > fz - 36 && z < fz + 20)) continue
-      if (x > 55 && z > -65 && z < 200) continue
-      if (x < -85 && z < -615) continue
-      if (PEAKS.some(([mx, mz, mr]) => Math.hypot(x - mx * 2, z - mz * 2) < mr * 2 + 4)) continue
-      if (Math.abs(x + 24) < 5 && z < MONO[0] + 5 && z > MONO[1] - 5) continue
-      if (z < -430) pine(trees, x, 0, z, r() < 0.4 ? 2 : 1)
-      else if (r() < 0.25) pine(trees, x, 0, z)
-      else roundTree(trees, x, 0, z, 2 + r() * 1.2, r() < 0.5 ? "brightGreen" : "green")
-      planted++
-    }
-    this.scene.add(buildGrid(trees, { shadows: this.opts.quality === "high" }))
-
+  private buildSky() {
     // Clouds.
     for (let i = 0; i < 30; i++) {
       const c = buildGrid(cloud(i + 1), { shadows: false, studs: i % 2 === 0 })
@@ -280,7 +387,6 @@ export class World {
     this.fireworks.visible = false
     this.scene.add(this.fireworks)
 
-    // The minifigure: one per outfit, the right one is shown.
     // ♪ shapes, always facing the camera.
     const head = new THREE.SphereGeometry(0.42, 12, 8).scale(1.25, 0.9, 0.5).rotateZ(0.35)
     const stem = new THREE.BoxGeometry(0.12, 1.5, 0.12).translate(0.44, 0.72, 0)
@@ -294,13 +400,42 @@ export class World {
     this.notes.visible = false
     this.scene.add(this.notes)
 
-    for (const gear of ["none", "beanie", "backpack", "laptop", "gradcap", "lanyard", "hardhat", "helmet", "headphones"] as Headgear[]) {
-      const k = new Minifig({ gear })
+    // The first outfits, so the opening scenes don't build a minifig mid-scroll.
+    for (const gear of ["none", "beanie"] as Headgear[]) this.ken(gear)
+  }
+
+  /** The minifig in a given outfit, built the first time it's needed. */
+  private ken(gear: Headgear) {
+    let k = this.kens.get(gear)
+    if (!k) {
+      k = new Minifig({ gear })
       k.root.visible = false
       this.kens.set(gear, k)
       this.scene.add(k.root)
     }
-    this.kenPos.set(...STOPS[0].ken)
+    return k
+  }
+
+  // Small parts (studs, crowds) get hidden beyond DETAIL_FAR; checked a few times a second.
+  private detail: THREE.Object3D[] = []
+  private detailTick = 0
+  private sphere = new THREE.Sphere()
+  private collectDetail() {
+    this.detail = []
+    this.scene.traverse((o) => {
+      if (o.userData.detail) this.detail.push(o)
+    })
+  }
+  private updateDetail() {
+    if (++this.detailTick % 6 !== 0) return
+    const far = DETAIL_FAR[this.opts.quality]
+    const cam = this.camera.position
+    for (const o of this.detail) {
+      const m = o as THREE.InstancedMesh
+      if (!m.boundingSphere) m.computeBoundingSphere()
+      this.sphere.copy(m.boundingSphere!).applyMatrix4(m.matrixWorld)
+      m.visible = cam.distanceTo(this.sphere.center) - this.sphere.radius < far
+    }
   }
 
   setProgress(p: number) {
@@ -318,6 +453,7 @@ export class World {
   private pointerS = new THREE.Vector2()
   private hop = -1
   private ray = new THREE.Raycaster()
+  private pointerHit = new THREE.Vector2()
 
   /** Pointer position in -1…1 across the viewport, for parallax. */
   setPointer(x: number, y: number) {
@@ -328,7 +464,7 @@ export class World {
   hits(x: number, y: number) {
     const fig = [...this.kens.values()].find((f) => f.root.visible)
     if (!fig) return false
-    this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera)
+    this.ray.setFromCamera(this.pointerHit.set(x, y), this.camera)
     return this.ray.intersectObject(fig.root, true).length > 0
   }
 
@@ -347,10 +483,14 @@ export class World {
   resize(w: number, h: number) {
     this.size = { w, h }
     this.portrait = w / h < 0.8
+    // Spend at most a fixed number of pixels per frame: big retina screens render a little softer
+    // instead of four times slower.
+    const budget = this.composer ? PIXEL_BUDGET.post : PIXEL_BUDGET.direct
+    const ratio = Math.max(1, Math.min(this.dpr, Math.sqrt(budget / Math.max(1, w * h))))
+    this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(w, h, false)
     if (this.composer) {
-      // The scene target is multisampled; 1.5× is plenty and keeps AO affordable on retina screens.
-      this.composer.setPixelRatio(Math.min(this.dpr, 1.5))
+      this.composer.setPixelRatio(ratio)
       this.composer.setSize(w, h)
     }
     this.camera.aspect = w / h
@@ -371,12 +511,17 @@ export class World {
     this.running = true
     this.last = performance.now()
     this.progress = this.target
+    // Phones and slower machines draw at 30 fps: half the GPU work and battery, still smooth.
+    const minStep = this.opts.quality === "low" ? 1 / 31 : 0
+    let acc = 0
     const loop = (now: number) => {
       if (!this.running) return
       this.raf = requestAnimationFrame(loop)
-      const dt = Math.min(0.05, (now - this.last) / 1000)
+      acc += Math.min(0.1, (now - this.last) / 1000)
       this.last = now
-      if (this.paused) return
+      if (this.paused || !this.loaded || acc < minStep) return
+      const dt = Math.min(0.05, acc)
+      acc = 0
       this.frame(dt)
       this.adapt(dt)
     }
@@ -410,6 +555,13 @@ export class World {
     return { bricks, studs }
   }
 
+  private look = new THREE.Vector3()
+  private fwd = new THREE.Vector3()
+  private flyFrom = new THREE.Vector3()
+  private flyTo = new THREE.Vector3()
+  private flyPos = new THREE.Vector3()
+  private atmo = { ...STOPS[0].atmo }
+
   private frame(dt: number) {
     this.clock += dt
     const k = this.motion ? 1 - Math.exp(-dt * 4.5) : 1
@@ -425,8 +577,8 @@ export class World {
     const a = this.stopIndex[i]
     const b = this.stopIndex[i + 1]
     const u = (a + (b - a) * e) / (this.camCurve.points.length - 1)
-    this.camera.position.copy(this.camCurve.getPoint(u))
-    const look = this.tgtCurve.getPoint(u)
+    this.camCurve.getPoint(u, this.camera.position)
+    const look = this.tgtCurve.getPoint(u, this.look)
     if (this.override) {
       this.camera.position.set(...this.override.cam)
       look.set(...this.override.target)
@@ -448,7 +600,7 @@ export class World {
     // A little parallax from the pointer, so the scene answers the mouse.
     if (!this.override && this.motion) {
       this.pointerS.lerp(this.pointer, 1 - Math.exp(-dt * 3))
-      const fwd = look.clone().sub(this.camera.position)
+      const fwd = this.fwd.copy(look).sub(this.camera.position)
       const dist = fwd.length()
       const right = fwd.cross(this.camera.up).normalize()
       this.camera.position.addScaledVector(right, this.pointerS.x * dist * 0.035).y += this.pointerS.y * dist * 0.025
@@ -460,7 +612,7 @@ export class World {
     this.applyView()
 
     // Light and sky.
-    const atmo = blend(STOPS[i].atmo, STOPS[i + 1].atmo, e)
+    const atmo = blend(STOPS[i].atmo, STOPS[i + 1].atmo, e, this.atmo)
     this.applyAtmosphere(atmo, look)
 
     // Minifigure.
@@ -469,9 +621,9 @@ export class World {
     // Plane for the flight west.
     if (STOPS[i].next === "fly" && t > 0.12 && t < 0.78) {
       const f = clamp01((t - 0.12) / 0.76)
-      const from = v(STOPS[i].ken)
-      const to = v(STOPS[i + 1].ken)
-      const pos = from.clone().lerp(to, f)
+      const from = this.flyFrom.set(...STOPS[i].ken)
+      const to = this.flyTo.set(...STOPS[i + 1].ken)
+      const pos = this.flyPos.copy(from).lerp(to, f)
       pos.y = 10 + Math.sin(f * Math.PI * 0.9) * 72
       pos.x -= Math.sin(f * Math.PI) * 8
       this.plane.position.copy(pos)
@@ -488,10 +640,12 @@ export class World {
 
     const f: Frame = { t: this.clock, dt, p, motion: this.motion }
     for (const piece of this.pieces) piece.update?.(f)
+    this.updateDetail()
 
     if (this.composer && this.bloom) {
       // Daylight whites stay crisp; at night windows, lamps, fireworks and the flame glow.
       const dark = Math.max(0, atmo.night - 0.4) / 0.6
+      this.bloom.enabled = dark > 0.01 || this.warming
       this.bloom.strength = 0.08 + dark * 0.55
       this.bloom.threshold = 1.3 - dark * 0.55
       this.composer.render(dt)
@@ -505,7 +659,7 @@ export class World {
   private updateKen(i: number, t: number, dt: number) {
     const from = STOPS[i]
     const to = STOPS[i + 1]
-    const prev = this.kenPos.clone()
+    const prev = this.kenPrev.copy(this.kenPos)
     let visible = true
     if (from.next === "walk") {
       const w = clamp01((t - 0.1) / 0.8)
@@ -539,6 +693,7 @@ export class World {
     let d = yaw - this.kenYaw
     d = Math.atan2(Math.sin(d), Math.cos(d))
     this.kenYaw += d * Math.min(1, dt * 8)
+    if (visible) this.ken(gear)
     for (const [g, fig] of this.kens) {
       const on = visible && g === gear
       fig.root.visible = on
@@ -580,6 +735,7 @@ export class World {
     this.notes.instanceMatrix.needsUpdate = true
   }
 
+  private bursts: [number, number, number, number][] = []
   private fwM = new THREE.Matrix4()
   private fwQ = new THREE.Quaternion()
   private fwP = new THREE.Vector3()
@@ -590,14 +746,15 @@ export class World {
     if (!on) return
     const [nx, , nz] = NEEDLE
     const period = 3.2
-    this.sparks.forEach((s, i) => {
-      const t = this.clock / period + s.burst / 6
+    // Each burst's origin and age, once per frame.
+    for (let b = 0; b < 6; b++) {
+      const t = this.clock / period + b / 6
       const cycle = Math.floor(t)
-      const age = t - cycle
-      const r = rng(cycle * 13 + s.burst * 101)
-      const ox = nx + (r() - 0.5) * 150
-      const oy = 150 + r() * 55
-      const oz = nz - 10 - r() * 90
+      const r = rng(cycle * 13 + b * 101)
+      this.bursts[b] = [nx + (r() - 0.5) * 150, 150 + r() * 55, nz - 10 - r() * 90, t - cycle]
+    }
+    this.sparks.forEach((s, i) => {
+      const [ox, oy, oz, age] = this.bursts[s.burst]
       const reach = 32 * (1 - Math.pow(1 - age, 3))
       this.fwP.set(ox + s.dir.x * reach, oy + s.dir.y * reach - age * age * 14, oz + s.dir.z * reach)
       const sc = age < 0.08 ? 0 : (1 - age) * 1.6
@@ -659,6 +816,8 @@ export class World {
 
   dispose() {
     this.stop()
+    this.composer?.dispose()
+    this.composer = null
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh
       m.geometry?.dispose()
@@ -673,20 +832,20 @@ export class World {
   }
 }
 
-function blend(a: Atmosphere, b: Atmosphere, t: number): Atmosphere {
-  const c = new THREE.Color()
-  const col = (x: number, y: number) => lerpColor(x, y, t, c).getHex()
+const blendColor = new THREE.Color()
+/** Mix two atmospheres into `out` (reused every frame, so nothing is allocated). */
+function blend(a: Atmosphere, b: Atmosphere, t: number, out: Atmosphere): Atmosphere {
+  const col = (x: number, y: number) => lerpColor(x, y, t, blendColor).getHex()
   const num = (x: number, y: number) => x + (y - x) * t
-  return {
-    top: col(a.top, b.top),
-    horizon: col(a.horizon, b.horizon),
-    bottom: col(a.bottom, b.bottom),
-    sun: col(a.sun, b.sun),
-    sunIntensity: num(a.sunIntensity, b.sunIntensity),
-    hemi: num(a.hemi, b.hemi),
-    fog: col(a.fog, b.fog),
-    night: num(a.night, b.night),
-    az: num(a.az, b.az),
-    el: num(a.el, b.el),
-  }
+  out.top = col(a.top, b.top)
+  out.horizon = col(a.horizon, b.horizon)
+  out.bottom = col(a.bottom, b.bottom)
+  out.sun = col(a.sun, b.sun)
+  out.sunIntensity = num(a.sunIntensity, b.sunIntensity)
+  out.hemi = num(a.hemi, b.hemi)
+  out.fog = col(a.fog, b.fog)
+  out.night = num(a.night, b.night)
+  out.az = num(a.az, b.az)
+  out.el = num(a.el, b.el)
+  return out
 }
