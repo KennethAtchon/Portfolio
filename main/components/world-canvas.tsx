@@ -97,6 +97,21 @@ export function WorldCanvas() {
     ro.observe(document.body)
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onResize)
+    // The minifigure is clickable, and the scene leans a little toward the pointer.
+    const ndc = (e: PointerEvent) => [(e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1] as const
+    const onMove = (e: PointerEvent) => {
+      if (!world || e.pointerType !== "mouse") return
+      const [x, y] = ndc(e)
+      world.setPointer(x, y)
+      canvas.style.cursor = e.target === canvas && world.hits(x, y) ? "pointer" : ""
+    }
+    const onClick = (e: PointerEvent) => {
+      if (!world) return
+      const [x, y] = ndc(e)
+      world.poke(x, y)
+    }
+    window.addEventListener("pointermove", onMove, { passive: true })
+    canvas.addEventListener("pointerup", onClick)
     const onVisibility = () => (document.hidden ? world?.stop() : world?.start())
     document.addEventListener("visibilitychange", onVisibility)
 
@@ -105,6 +120,8 @@ export function WorldCanvas() {
       ro.disconnect()
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onResize)
+      window.removeEventListener("pointermove", onMove)
+      canvas.removeEventListener("pointerup", onClick)
       document.removeEventListener("visibilitychange", onVisibility)
       world?.dispose()
     }

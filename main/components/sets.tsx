@@ -24,7 +24,7 @@ function SetBox({ card, i }: { card: Card; i: number }) {
   const b = badge(card)
   const href = `/work/${card.slug}`
   return (
-    <article className="group plate flex flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1.5" style={{ "--box": c.bg } as CSSProperties}>
+    <article className="group plate flex w-full flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1.5" style={{ "--box": c.bg } as CSSProperties}>
       <a href={href} className="relative block aspect-[16/11] overflow-hidden border-b-[2.5px] border-ink" style={{ background: c.bg, color: c.fg }} aria-label={`${card.title}: open the case study`}>
         <div className="absolute inset-[14px] top-[52px] overflow-hidden rounded-xl border-[2.5px] border-ink bg-[#e6f1fa]">
           <img
@@ -53,7 +53,7 @@ function SetBox({ card, i }: { card: Card; i: number }) {
             {card.title}
           </a>
         </h3>
-        <p className="mt-2.5 flex-1 text-pretty text-[16px] leading-[1.55] text-ink-2">{card.blurb}</p>
+        <p className="mt-2 flex-1 text-pretty text-[16px] leading-[1.45] text-ink-2">{card.blurb}</p>
         <a href={href} className="mt-5 inline-flex items-center gap-2 self-start font-display text-[15px] font-bold text-blue">
           Open the instructions
           <Arrow className="transition-transform group-hover:translate-x-1" />
@@ -73,13 +73,17 @@ export function Sets() {
             Sets I’ve built.
           </>
         }
-        aside="Eight builds: six from Amazon, two of my own, each modeled in bricks for its box. Open one for the instructions: the problem, what I built, and what changed."
+        aside="Six from Amazon, two of my own. Open a box."
       />
-      <div className="mt-14 grid gap-x-7 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Phones swipe through the shelf; wider screens get a grid. */}
+      <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-2 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-x-7 sm:gap-y-10 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4">
         {cards.map((card, i) => (
-          <SetBox key={card.slug} card={card} i={i} />
+          <div key={card.slug} className="flex w-[82%] shrink-0 snap-center sm:w-auto">
+            <SetBox card={card} i={i} />
+          </div>
         ))}
       </div>
+      <p className="label mt-2 text-center text-ink-3 sm:hidden">Swipe for more sets →</p>
     </section>
   )
 }

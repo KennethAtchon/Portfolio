@@ -264,6 +264,31 @@ export class World {
     this.applyView()
   }
 
+  private pointer = new THREE.Vector2()
+  private pointerS = new THREE.Vector2()
+  private hop = -1
+  private ray = new THREE.Raycaster()
+
+  /** Pointer position in -1…1 across the viewport, for parallax. */
+  setPointer(x: number, y: number) {
+    this.pointer.set(x, y)
+  }
+
+  /** Is the minifigure under this point (-1…1)? */
+  hits(x: number, y: number) {
+    const fig = [...this.kens.values()].find((f) => f.root.visible)
+    if (!fig) return false
+    this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera)
+    return this.ray.intersectObject(fig.root, true).length > 0
+  }
+
+  /** Click on the minifigure: he hops. Returns whether it was hit. */
+  poke(x: number, y: number) {
+    if (!this.hits(x, y)) return false
+    if (this.hop < 0) this.hop = 0
+    return true
+  }
+
   setPaused(paused: boolean) {
     this.paused = paused
   }
@@ -353,9 +378,19 @@ export class World {
     } else if (this.portrait) {
       // Tall screens are narrow: turn toward the diorama beside the road (it sits opposite the card).
       const aim = (k: number) => (k === 0 || k === n ? 0 : STOPS[k].card === "left" ? 1 : -1)
-      const dx = (aim(i) + (aim(i + 1) - aim(i)) * e) * 15
+      const dx = (aim(i) + (aim(i + 1) - aim(i)) * e) * 8
       look.x += dx
       this.camera.position.x += dx * 0.35
+      // Step back a little so the Needle stays in the narrow frame.
+      this.camera.position.lerp(look, -0.18)
+    }
+    // A little parallax from the pointer, so the scene answers the mouse.
+    if (!this.override && this.motion) {
+      this.pointerS.lerp(this.pointer, 1 - Math.exp(-dt * 3))
+      const fwd = look.clone().sub(this.camera.position)
+      const dist = fwd.length()
+      const right = fwd.cross(this.camera.up).normalize()
+      this.camera.position.addScaledVector(right, this.pointerS.x * dist * 0.035).y += this.pointerS.y * dist * 0.025
     }
     this.camera.lookAt(look)
     // Slide the picture away from the text card: +1 when the card is on the left.
@@ -432,6 +467,16 @@ export class World {
       if (!on) continue
       fig.root.position.copy(kp)
       fig.root.rotation.y = this.kenYaw
+      // A hop and a spin when clicked.
+      if (this.hop >= 0) {
+        this.hop += dt
+        const h = this.hop / 0.75
+        if (h >= 1) this.hop = -1
+        else {
+          fig.root.position.y += Math.sin(Math.PI * h) * 3.4
+          fig.root.rotation.y += h * Math.PI * 2
+        }
+      }
       fig.waving = !walking && (t < 0.12 || t > 0.88)
       fig.update(this.motion ? dt : 0, walking ? 1 : 0)
     }

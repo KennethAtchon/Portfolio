@@ -14,9 +14,7 @@ export function SiteFooter({ tone = "night" }: { tone?: "night" | "paper" }) {
           </p>
         </div>
         <p className="text-pretty md:text-center">
-          The world is about 46,000 bricks and 38,000 studs, placed voxel by voxel in three.js, and every set box is a diorama built from
-          the same bricks.{" "}
-          LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this site.
+          About 46,000 bricks of three.js. LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this site.
         </p>
         <a href="#top" className="font-semibold hover:text-yellow">
           Back to the baseplate ↑

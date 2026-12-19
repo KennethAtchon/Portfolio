@@ -258,6 +258,7 @@
   position: fixed;
   inset: 0;
   z-index: 0;
+  touch-action: pan-y;
   background: linear-gradient(#bfdcf5, #f7e1c9 55%, #8fbf86 56%, #6fa96a);
 }
 .world-canvas {

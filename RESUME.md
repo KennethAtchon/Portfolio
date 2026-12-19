@@ -149,8 +149,8 @@ go back to step 5.
     (`--` becomes `–`, `\%` becomes `%`, drop `\textbf{}`).
   - `education`, and `person.title` (it must equal the current role's title).
   - Related copy when a fact changes: `toolbox`, `featuredProjects` stacks, the `work` case studies.
-- `main/data/journey.ts`: the scroll journey's copy (stops 1–7 quote résumé numbers: code reviews, deployments,
-  countries, tenants). Update any number that changed, and the hero stats at the top of the file.
+- `main/data/journey.ts`: the scroll journey's stat bricks quote résumé numbers (code reviews, deployments,
+  countries, tenants). Update any number that changed.
 - `KENNETH_ATCHON_INFO.md`: any corrected fact.
 
 ### 8. Verify

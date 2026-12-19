@@ -6,6 +6,8 @@ import { Sets } from "@/components/sets"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { StopObserver } from "@/components/stop-observer"
+import { BuildRail } from "@/components/build-rail"
+import { stops, summit } from "@/data/journey"
 import { WorldCanvas } from "@/components/world-canvas"
 
 export default function Home() {
@@ -14,6 +16,7 @@ export default function Home() {
       <WorldCanvas />
       <StopObserver />
       <SiteHeader />
+      <BuildRail steps={[...stops.map((s) => ({ id: s.id, label: s.place })), { id: "summit", label: summit.place }]} />
       <main>
         <Hero />
         <Journey />

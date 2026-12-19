@@ -23,9 +23,7 @@ export function Contact() {
             <br />
             your team.
           </h2>
-          <p className="mt-6 max-w-[38ch] text-pretty text-[19px] leading-[1.55]">
-            I’m looking for a team that ships web platform, auth or product engineering work, and cares how it’s built. Bring the instructions, or don’t. I’m good either way.
-          </p>
+          <p className="mt-5 text-[19px] font-semibold">Web platform, auth or product engineering. Let’s build.</p>
           <a href={mailto} className="mt-7 block break-all font-display text-[clamp(1.35rem,2.6vw,2rem)] font-extrabold tracking-[-0.02em] underline decoration-[3px] underline-offset-[6px] hover:text-blue">
             {person.email}
           </a>
