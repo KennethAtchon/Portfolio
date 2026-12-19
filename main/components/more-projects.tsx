@@ -1,42 +1,46 @@
-import { Arrow } from "@/components/arrow"
-import { SectionTitle } from "@/components/section-title"
+import { Arrow, SectionHead } from "@/components/brick-ui"
 import { archive, otherProjects } from "@/data/profile"
+
+const stripe = ["bg-red", "bg-blue", "bg-yellow", "bg-green", "bg-orange"]
 
 export function MoreProjects() {
   return (
-    <section id="projects" className="mx-auto max-w-[1536px] scroll-mt-6 px-5 pt-28 md:px-[50px] md:pt-[150px]">
-      <SectionTitle aside="Built on my own time">More projects</SectionTitle>
-      <ul className="mt-6">
-        {otherProjects.map((p) => (
-          <li key={p.slug} className="grid gap-x-[34px] gap-y-3 border-b border-rule-soft py-8 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <h3 className="text-[27px] leading-[1.15] tracking-[-0.012em]">{p.name}</h3>
-              <p className="caps mt-3 text-[10px] text-ink-3">{p.kind}</p>
+    <section id="mocs" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pt-28 md:px-8 md:pt-40">
+      <SectionHead
+        kicker="MOCs"
+        tone="green"
+        title="My own creations."
+        aside="Builder slang for a model with no instructions in the box. These are mine, built on nights and weekends."
+      />
+      <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-6">
+        {otherProjects.map((p, i) => (
+          <li key={p.slug} className={`plate relative flex flex-col overflow-hidden p-6 pl-9 md:p-7 md:pl-10 ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"} ${i === otherProjects.length - 1 ? "md:col-span-2" : ""}`}>
+            <span className={`absolute inset-y-0 left-0 w-3 border-r-[2.5px] border-ink ${stripe[i % stripe.length]}`} aria-hidden />
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="text-[25px] font-extrabold tracking-[-0.02em]">{p.name}</h3>
+              <span className="label text-ink-3">{p.status}</span>
             </div>
-            <div className="lg:col-span-5">
-              <p className="text-pretty text-[17px] leading-[1.5] text-ink-2">{p.summary}</p>
-              <p className="mt-2 text-[15px] text-ink-3">{p.stack.join(" · ")}</p>
-            </div>
-            <div className="flex flex-wrap items-start gap-x-8 gap-y-4 lg:col-span-3 lg:justify-end">
-              {p.links?.length ? (
-                p.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="cta inline-flex text-[11px] tracking-[0.18em]">
+            <p className="label mt-2 font-bold text-red">{p.kind}</p>
+            <p className="mt-3 flex-1 text-pretty text-[16px] leading-[1.55] text-ink-2">{p.summary}</p>
+            <p className="mt-4 font-mono text-[12.5px] leading-relaxed text-ink-3">{p.stack.join(" · ")}</p>
+            {p.links?.length ? (
+              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-4">
+                {p.links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="brick brick-white brick-sm">
                     {l.label}
                     <Arrow />
                   </a>
-                ))
-              ) : (
-                <span className="caps text-[10px] text-ink-3">{p.status}</span>
-              )}
-            </div>
+                ))}
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>
-      <p className="mt-8 text-[17px] text-ink-3">
-        Earlier work:{" "}
+      <p className="mt-10 text-[17px] text-ink-2">
+        <span className="label mr-3 font-bold text-ink">From the bottom of the bin</span>
         {archive.map((a, i) => (
           <span key={a.href}>
-            <a href={a.href} target="_blank" rel="noreferrer" className="text-ink-2 underline decoration-rule underline-offset-4 hover:text-blue">
+            <a href={a.href} target="_blank" rel="noreferrer" className="font-semibold underline decoration-yellow decoration-[3px] underline-offset-4 hover:text-blue">
               {a.name}
             </a>
             {i < archive.length - 1 ? ", " : "."}

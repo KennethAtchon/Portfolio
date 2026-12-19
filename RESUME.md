@@ -149,7 +149,8 @@ go back to step 5.
     (`--` becomes `–`, `\%` becomes `%`, drop `\textbf{}`).
   - `education`, and `person.title` (it must equal the current role's title).
   - Related copy when a fact changes: `toolbox`, `featuredProjects` stacks, the `work` case studies.
-- `main/components/about.tsx`: the About paragraph if school, titles or history change.
+- `main/data/journey.ts`: the scroll journey's copy (stops 1–7 quote résumé numbers: code reviews, deployments,
+  countries, tenants). Update any number that changed, and the hero stats at the top of the file.
 - `KENNETH_ATCHON_INFO.md`: any corrected fact.
 
 ### 8. Verify
@@ -161,7 +162,8 @@ pnpm start -p 3317   # in the background
 curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}\n' http://localhost:3317/resume   # 307 -> the PDF
 ```
 
-Then open the changed sections in the hub browser (`#experience`, `#toolbox`, `#about`) and take a screenshot.
+Then open the changed sections in the hub browser (`#instructions`, `#parts`, and the journey stop that quotes the
+fact, e.g. `#brazil`) and take a screenshot.
 A site change isn't done until you have looked at it. Stop the server with `pkill -f next-server` (killing
 `next start` leaves its child server running).
 

@@ -1,120 +1,120 @@
-import { Arrow } from "@/components/arrow"
-import { SectionTitle } from "@/components/section-title"
+import { Arrow, SectionHead } from "@/components/brick-ui"
 import { certificates, education, person, roles, toolbox } from "@/data/profile"
 
-const facts = [
-  { label: "Currently", value: `${person.title}, ${person.company}` },
-  { label: "Focus", value: "Web platform, auth, mobile" },
-  { label: "Based in", value: person.location },
-  { label: "Work authorization", value: "U.S. citizen, no sponsorship needed" },
-  { label: "Education", value: `${education.degree}, Purdue · ${education.gpa} GPA` },
-]
+// The résumé as an instruction booklet, then the parts list. Role bullets are the résumé's words verbatim.
 
-export function About() {
-  return (
-    <section id="about" className="mx-auto max-w-[1536px] scroll-mt-6 px-5 pt-28 md:px-[50px] md:pt-[150px]">
-      <SectionTitle aside="Seattle, WA">About</SectionTitle>
-      <div className="mt-12 grid gap-14 lg:grid-cols-12 lg:gap-x-[34px]">
-        <div className="lg:col-span-8">
-          <p className="text-balance text-[clamp(1.9rem,3.4vw,46px)] leading-[1.14] tracking-[-0.022em]">
-            I’m Kenneth, a software engineer at Amazon. I work on the parts of software people only notice when they break:
-            sign-in, sessions, edge infrastructure and how fast a page loads.
-          </p>
-          <p className="mt-8 max-w-[62ch] text-pretty text-[19px] leading-[1.55] text-ink-2">
-            Before Amazon I studied computer science at Purdue University Northwest, graduating with a 3.87 GPA and high honors, built
-            Azure networks as a cloud administrator intern, and evaluated LLM-generated code for DataAnnotation. On my own time I build
-            AI-native products, from a video editor you direct by talking to it to a desktop app that runs trading bots and explains every decision.
-          </p>
-        </div>
-        <div className="lg:col-span-4">
-          <dl className="border-t border-rule-soft">
-            {facts.map((f) => (
-              <div key={f.label} className="border-b border-rule-soft py-[15px]">
-                <dt className="caps text-[10.5px] text-ink-3">{f.label}</dt>
-                <dd className="mt-[9px] text-[19px] leading-[1.3]">{f.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <a href={person.resume} target="_blank" rel="noreferrer" className="cta inline-flex mt-10 text-[12.5px] tracking-[0.24em]">
-            View résumé
-            <Arrow />
-          </a>
-        </div>
-      </div>
-    </section>
-  )
-}
+const tones = ["bg-red text-white", "bg-blue text-white", "bg-yellow", "bg-green text-white", "bg-orange", "bg-azure", "bg-white"]
 
 export function Experience() {
   return (
-    <section id="experience" className="mx-auto max-w-[1536px] scroll-mt-6 px-5 pt-28 md:px-[50px] md:pt-[150px]">
-      <SectionTitle aside="2023 — present">Experience</SectionTitle>
-      <ol className="mt-6">
+    <section id="instructions" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pt-28 md:px-8 md:pt-40">
+      <SectionHead
+        kicker="Instructions"
+        tone="blue"
+        title="The full instructions."
+        aside={
+          <>
+            Also known as the résumé: every step in order, with the numbers.{" "}
+            <a href={person.resume} target="_blank" rel="noreferrer" className="font-semibold text-blue underline decoration-2 underline-offset-4">
+              Get the PDF
+            </a>
+            .
+          </>
+        }
+      />
+      <ol className="relative mt-14 grid gap-8">
         {roles.map((r, i) => (
-          <li key={`${r.org}-${r.start}`} className="grid gap-x-[34px] gap-y-4 border-b border-rule-soft py-10 lg:grid-cols-12">
-            <div className="flex items-start gap-5 lg:col-span-3">
-              <span className="text-[32px] font-[350] leading-[26px] tracking-[-0.02em] text-blue">{String(i + 1).padStart(2, "0")}</span>
-              <p className="caps mt-[7px] text-[10.5px] leading-[1.6] text-ink-3">
-                {r.start} — {r.end}
+          <li key={`${r.org}-${r.start}`} className="plate grid gap-6 p-6 md:p-8 lg:grid-cols-[300px_1fr] lg:gap-10">
+            <div>
+              <div className="flex items-center gap-4">
+                <span className={`step ${i === 0 ? "" : "!bg-white"}`}>{roles.length - i + 1}</span>
+                <p className="label text-ink-3">
+                  {r.start} – {r.end}
+                </p>
+              </div>
+              <h3 className="mt-5 text-[28px] font-extrabold leading-[1.05] tracking-[-0.02em]">{r.title}</h3>
+              <p className="mt-2 text-[16.5px] font-semibold text-ink-2">
+                {r.org} · <span className="font-normal">{r.place}</span>
               </p>
+              {r.current && <p className="label mt-4 inline-block rounded-md border-2 border-ink bg-green px-2 py-1 font-bold text-white">Building now</p>}
             </div>
-            <div className="lg:col-span-3">
-              <h3 className="text-[27px] leading-[1.15] tracking-[-0.012em]">{r.title}</h3>
-              <p className="mt-2 text-[17px] text-ink-2">
-                {r.org} · {r.place}
-              </p>
-            </div>
-            <ul className="space-y-3 lg:col-span-6">
+            <ul className="grid content-start gap-3">
               {r.points.map((p) => (
-                <li key={p} className="text-pretty text-[17px] leading-[1.5] text-ink-2">
-                  {p}
+                <li key={p} className="flex gap-3 text-pretty text-[16px] leading-[1.6] text-ink-2">
+                  <span className="mt-[9px] size-2.5 shrink-0 rounded-[3px] border-2 border-ink bg-yellow" aria-hidden />
+                  <span>{p}</span>
                 </li>
               ))}
             </ul>
           </li>
         ))}
-        <li className="grid gap-x-[34px] gap-y-4 py-10 lg:grid-cols-12">
-          <div className="flex items-start gap-5 lg:col-span-3">
-            <span className="text-[32px] font-[350] leading-[26px] tracking-[-0.02em] text-blue">{String(roles.length + 1).padStart(2, "0")}</span>
-            <p className="caps mt-[7px] text-[10.5px] leading-[1.6] text-ink-3">
-              {education.start} — {education.end}
-            </p>
-          </div>
-          <div className="lg:col-span-3">
-            <h3 className="text-[27px] leading-[1.15] tracking-[-0.012em]">{education.degree}</h3>
-            <p className="mt-2 text-[17px] text-ink-2">
-              {education.school} · {education.gpa} GPA, {education.honors.toLowerCase()}
-            </p>
-          </div>
-          <div className="space-y-3 lg:col-span-6">
-            {education.notes.map((n) => (
-              <p key={n} className="text-pretty text-[17px] leading-[1.5] text-ink-2">
-                {n}
+        <li className="plate grid gap-6 p-6 md:p-8 lg:grid-cols-[300px_1fr] lg:gap-10">
+          <div>
+            <div className="flex items-center gap-4">
+              <span className="step !bg-white">1</span>
+              <p className="label text-ink-3">
+                {education.start} – {education.end}
               </p>
-            ))}
-            <p className="text-[17px] leading-[1.5] text-ink-2">{certificates.map((c) => `${c.name} (${c.date})`).join("; ")}.</p>
+            </div>
+            <h3 className="mt-5 text-[28px] font-extrabold leading-[1.05] tracking-[-0.02em]">{education.degree}</h3>
+            <p className="mt-2 text-[16.5px] font-semibold text-ink-2">
+              {education.school} · <span className="font-normal">{education.place}</span>
+            </p>
+            <p className="label mt-4 inline-block rounded-md border-2 border-ink bg-yellow px-2 py-1 font-bold">
+              {education.gpa} GPA · {education.honors}
+            </p>
           </div>
+          <ul className="grid content-start gap-3">
+            {[...education.notes, `Certified: ${certificates.map((c) => `${c.name} (${c.date})`).join("; ")}.`].map((n) => (
+              <li key={n} className="flex gap-3 text-pretty text-[16px] leading-[1.6] text-ink-2">
+                <span className="mt-[9px] size-2.5 shrink-0 rounded-[3px] border-2 border-ink bg-yellow" aria-hidden />
+                <span>{n}</span>
+              </li>
+            ))}
+          </ul>
         </li>
       </ol>
+      <a href={person.resume} target="_blank" rel="noreferrer" className="brick brick-red mt-12">
+        Download the résumé (PDF)
+        <Arrow dir="down" />
+      </a>
     </section>
   )
 }
 
 export function Toolbox() {
   return (
-    <section id="toolbox" className="mx-auto max-w-[1536px] scroll-mt-6 px-5 pt-28 md:px-[50px] md:pt-[150px]">
-      <SectionTitle aside="Where each was used">Toolbox</SectionTitle>
-      <dl className="mt-6 grid gap-x-[34px] md:grid-cols-2">
-        {toolbox.map((g) => (
-          <div key={g.group} className="border-b border-rule-soft py-7">
-            <dt className="flex items-baseline justify-between gap-4">
-              <span className="text-[24px] tracking-[-0.01em]">{g.group}</span>
-              <span className="caps text-right text-[10px] text-ink-3">{g.proof}</span>
-            </dt>
-            <dd className="mt-3 text-[17px] leading-[1.55] text-ink-2">{g.items.join(" · ")}</dd>
+    <section id="parts" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pt-28 md:px-8 md:pt-40">
+      <SectionHead
+        kicker="Parts list"
+        tone="yellow"
+        title="Pieces in the box."
+        aside="Every part here has been used on something real. The note on each bag says where."
+      />
+      <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {toolbox.map((g, i) => (
+          <div key={g.group} className="callout flex flex-col p-5 shadow-[4px_5px_0_var(--ink)]">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[22px] font-extrabold tracking-[-0.02em]">{g.group}</h3>
+              <span className="label text-ink-3">Bag {i + 1}</span>
+            </div>
+            <ul className="mt-4 flex flex-wrap gap-x-2 gap-y-3.5">
+              {g.items.map((item, k) => (
+                <li
+                  key={item}
+                  className={`relative rounded-md border-2 border-ink px-2.5 py-1 text-[14px] font-semibold ${tones[(i + k) % tones.length]} before:absolute before:-top-[6px] before:left-2 before:h-[5px] before:w-3 before:rounded-t-[3px] before:border-2 before:border-b-0 before:border-ink before:bg-inherit`}
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 border-t-2 border-dashed border-ink/25 pt-3 text-[14px] text-ink-2">
+              <span className="label mr-2 font-bold text-ink">Used in</span>
+              {g.proof}
+            </p>
           </div>
         ))}
-      </dl>
+      </div>
     </section>
   )
 }

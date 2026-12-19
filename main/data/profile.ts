@@ -263,6 +263,7 @@ export const toolbox: { group: string; items: string[]; proof: string }[] = [
   { group: "Mobile", items: ["React Native", "iOS", "Android", "GraphQL", "Accessibility"], proof: "A to Z sign-in, rebuilt in React Native" },
   { group: "Data", items: ["PostgreSQL", "MySQL", "SQLite", "MongoDB", "Drizzle", "Prisma"], proof: "Schemas for Azelify, Exva and Loctelli" },
   { group: "Testing & AI", items: ["Playwright", "Vitest", "CI/CD", "LLM agents", "MCP"], proof: "Latency benchmarks at Amazon; AI tooling at home" },
+  { group: "How I work", items: ["Low-level design", "Code review", "On-call", "Deployments", "Metrics"], proof: "211 code reviews, 18 deploys, primary on-call at Amazon" },
 ]
 
 export type Project = {
@@ -358,16 +359,6 @@ export const archive = [
   { name: "Bug Tracker", href: "https://github.com/KennethAtchon/Bug-Tracker" },
 ]
 
-// Home page copy transcribed from the editorial mock (Swiss Editorial Software Portfolio.png).
-export const hero = {
-  headline: ["Thoughtful code.", "Meaningful products."],
-  intro: "I’m a software engineer who cares about elegant systems, impactful products, and the people who use them.",
-  cta: "See my work",
-  role: "Software engineer",
-  based: "Based in Seattle, WA",
-  tagline: "Building a more human internet",
-}
-
 export type CardImage = {
   src: string
   alt: string
@@ -382,6 +373,8 @@ export type Card = {
   title: string
   blurb: string
   image: CardImage
+  /** The starburst on the set box. Amazon sets use their first metric when this is missing. */
+  badge?: { value: string; label: string }
 }
 
 const unsplash = (name: string, id: string) => ({ name, url: `https://unsplash.com/photos/${id}` })
@@ -391,56 +384,58 @@ export const cards: Card[] = [
     slug: "platform",
     category: "Amazon · Platform",
     title: "Edge Platform",
-    blurb: "A multi-tenant platform built from scratch. CloudFront, Lambda@Edge and WAF; tenants join with a code review.",
+    blurb: "A multi-tenant platform built from zero on CloudFront, Lambda@Edge and AWS WAF. New tenants arrive as a reviewed code change, not new infrastructure.",
     image: { src: "/images/seattle-dawn.webp", alt: "Seattle skyline and Mount Rainier at dawn", credit: unsplash("Andrew S", "pulhUnQfLpI") },
   },
   {
     slug: "exva",
     category: "Product · Desktop",
     title: "Exva",
-    blurb: "Paper-trading bots that explain every decision. Receipts, backtests and live runs in one calm app.",
+    blurb: "Paper-trading bots that show their work. Every bar gets a receipt, BUY, SELL, HOLD or SKIP, so “why didn’t it trade?” always has an answer.",
+    badge: { value: "24/7", label: "bots, on paper" },
     image: { src: "/images/exva-home.webp", alt: "Exva home screen in demo mode: equity chart, journal and three bots with their latest receipts", frame: "device" },
   },
   {
     slug: "sessions",
     category: "Amazon · Auth",
     title: "Cross-Site Sessions",
-    blurb: "Signed in on one site, signed in on the next, on a web that blocks third-party cookies.",
+    blurb: "Signed in on one site, still signed in on the next, on a web that blocks third-party cookies. Two independent paths, no single point of failure.",
     image: { src: "/images/seattle-towers-fog.webp", alt: "Looking up at Seattle towers in fog", credit: unsplash("Josh Hild", "EExcDxoVtRs") },
   },
   {
     slug: "federation",
     category: "Amazon · Performance",
     title: "Federated Frontend",
-    blurb: "A 300+ tenant micro-frontend platform that loads faster, chosen by measuring every webpack option.",
+    blurb: "A 300+ tenant micro-frontend platform that loads faster, because every webpack option was benchmarked before one shipped.",
     image: { src: "/images/misty-forest.webp", alt: "Evergreen forest in fog", credit: unsplash("Hannah Reding", "9FldvW9GQTM") },
   },
   {
     slug: "react-native",
     category: "Amazon · Mobile",
     title: "A to Z Sign-In",
-    blurb: "Two native sign-in codebases rebuilt as one React Native package, accessible from day one.",
+    blurb: "Two native sign-in codebases became one React Native package, accessible from day one. Releases got 4x faster.",
     image: { src: "/images/misty-trees.webp", alt: "Tall evergreen trees emerging from mist", credit: unsplash("Roberto Shumski", "VJ5k8_oYl_4") },
   },
   {
     slug: "azelify",
     category: "Product · AI",
     title: "Azelify",
-    blurb: "An AI video editor you direct by talking to it. Plan, edit, caption and publish in one place.",
+    blurb: "An AI video editor you direct by talking to it. It plans the shots, builds an editable timeline, writes the caption and publishes.",
+    badge: { value: "AI", label: "video editor" },
     image: { src: "/images/mountain-forest.webp", alt: "Misty mountains above a dense evergreen forest", credit: unsplash("Laura Chouette", "2BI0UWMXxF8") },
   },
   {
     slug: "two-person",
     category: "Amazon · Security",
     title: "Two-Person Review",
-    blurb: "A second approval before any demo session, which opened demo mode in 13 countries.",
+    blurb: "A demo session used to need one person. Now it takes two, which closed a security finding and opened demo mode in 13 countries.",
     image: { src: "/images/seattle-haze.webp", alt: "Seattle skyline and the Space Needle on a hazy day", credit: unsplash("Julian Falk", "q762deczExA") },
   },
   {
     slug: "alumni",
     category: "Amazon · Launch",
     title: "Alumni Lite",
-    blurb: "A global, feature-gated launch with email in 27 languages for people leaving or changing roles.",
+    blurb: "A global, feature-gated launch for people leaving or changing roles, with 4 email templates shipped in 27 languages.",
     image: { src: "/images/foggy-shore.webp", alt: "Rocky shoreline disappearing into fog", credit: unsplash("Brandon Griggs", "Y3PW7OtsmpY") },
   },
 ]

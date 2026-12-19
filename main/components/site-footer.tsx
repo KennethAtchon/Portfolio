@@ -1,28 +1,34 @@
+import { LogoBrick } from "@/components/brick-ui"
 import { cards, person } from "@/data/profile"
 
 const credits = Array.from(new Map(cards.flatMap((c) => (c.image.credit ? [[c.image.credit.name, c.image.credit.url]] : []))).entries())
 
-export function SiteFooter() {
+export function SiteFooter({ tone = "night" }: { tone?: "night" | "paper" }) {
+  const dark = tone === "night"
   return (
-    <footer className="mx-auto max-w-[1536px] px-5 pb-10 pt-28 md:px-[50px] md:pt-[150px] print:hidden">
-      <div className="grid gap-6 border-t border-rule pt-6 text-[15px] text-ink-3 md:grid-cols-[auto_1fr_auto] md:gap-12">
-        <p>
-          © {new Date().getFullYear()} {person.name}
-        </p>
+    <footer className={`relative z-10 print:hidden ${dark ? "bg-night text-white/75" : "bg-paper text-ink-3"}`}>
+      <div className={`studs ${dark ? "" : ""}`} style={dark ? { ["--stud" as string]: "#ffcd03", ["--stud-o" as string]: 0.5 } : undefined} aria-hidden />
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 pb-10 pt-10 text-[14.5px] leading-relaxed md:grid-cols-[auto_1fr_auto] md:gap-12 md:px-8">
+        <div className="flex items-center gap-3">
+          <LogoBrick className="h-7 w-auto" />
+          <p className={dark ? "text-white" : "text-ink"}>
+            © {new Date().getFullYear()} {person.name}
+          </p>
+        </div>
         <p className="text-pretty md:text-center">
-          Photography from Unsplash by{" "}
+          The world is about 46,000 bricks and 38,000 studs, placed voxel by voxel in three.js. Set-box photography from Unsplash by{" "}
           {credits.map(([name, url], i) => (
             <span key={name}>
-              <a href={url} target="_blank" rel="noreferrer" className="underline decoration-rule underline-offset-4 hover:text-ink">
+              <a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-yellow">
                 {name}
               </a>
               {i < credits.length - 2 ? ", " : i === credits.length - 2 ? " and " : "."}
             </span>
           ))}{" "}
-          Exva screenshots are real captures of its demo mode.
+          LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this site.
         </p>
-        <a href="#top" className="hover:text-ink">
-          Back to top ↑
+        <a href="#top" className="font-semibold hover:text-yellow">
+          Back to the baseplate ↑
         </a>
       </div>
     </footer>

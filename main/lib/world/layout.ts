@@ -1,0 +1,90 @@
+import type { Headgear } from "../bricks/minifig"
+import type { Atmosphere } from "./env"
+
+// Where everything stands, and what the camera does at each stop. The road runs from Chicago (z ≈ 0)
+// toward the Space Needle at the far end (z ≈ -660), so the Needle is on the horizon the whole way.
+
+export type V3 = [number, number, number]
+
+export const roadX = (z: number) => 7 * Math.sin(z / 55)
+
+export const NEEDLE: V3 = [0, 0, -960]
+
+export const PLACES = {
+  chicago: { at: [-42, 0, 0] as V3, yaw: 0.22 },
+  laneTech: { at: [42, 0, -125] as V3, yaw: -0.24 },
+  crownPoint: { at: [-42, 0, -250] as V3, yaw: 0.24 },
+  pnw: { at: [42, 0, -375] as V3, yaw: -0.24 },
+  seattle: { at: [-42, 0, -620] as V3, yaw: 0.24 },
+  brazil: { at: [42, 0, -745] as V3, yaw: -0.26 },
+  apollo: { at: [-44, 0, -865] as V3, yaw: 0.3 },
+}
+
+export type Travel = "walk" | "fly" | "rocket"
+
+export type Stop = {
+  cam: V3
+  target: V3
+  atmo: Atmosphere
+  gear: Headgear
+  /** Where the minifig stands: a point on the road, or on the Needle's halo. */
+  ken: V3
+  /** Which side the text card sits on; the picture slides the other way. */
+  card: "left" | "right"
+  /** How the minifig gets from this stop to the next. */
+  next?: Travel
+}
+
+/** A spot on the road, nudged toward the diorama's side so the text card doesn't cover it. */
+const kenAt = (z: number, dx = 0): V3 => [roadX(z) + dx, 0.4, z]
+
+const DAWN: Atmosphere = { top: 0x3b6fb6, horizon: 0xf7c59f, bottom: 0x8fb38a, sun: 0xffb37a, sunIntensity: 2.2, hemi: 0.9, fog: 0xf2c9a8, night: 0, az: 60, el: 14 }
+const MORNING: Atmosphere = { top: 0x4f8fdc, horizon: 0xcfe6fb, bottom: 0x8fb38a, sun: 0xfff1d6, sunIntensity: 2.8, hemi: 1.0, fog: 0xcfe3f5, night: 0, az: 50, el: 38 }
+const NOON: Atmosphere = { top: 0x3f86e0, horizon: 0xd8ecff, bottom: 0x8fb38a, sun: 0xffffff, sunIntensity: 3.0, hemi: 1.05, fog: 0xd6e9fb, night: 0, az: 25, el: 55 }
+const AFTERNOON: Atmosphere = { top: 0x4a86cf, horizon: 0xf3e2c4, bottom: 0x8fb38a, sun: 0xffe2b0, sunIntensity: 2.8, hemi: 0.95, fog: 0xe9dcc6, night: 0, az: -30, el: 32 }
+const GOLDEN: Atmosphere = { top: 0x5a76b8, horizon: 0xffbf7a, bottom: 0x7d9a76, sun: 0xffa45c, sunIntensity: 2.6, hemi: 0.8, fog: 0xf0b98a, night: 0.08, az: -55, el: 14 }
+const DUSK: Atmosphere = { top: 0x2b2f6b, horizon: 0xff8a5c, bottom: 0x4a5a5a, sun: 0xff7a4a, sunIntensity: 1.6, hemi: 0.55, fog: 0xb3707a, night: 0.55, az: -70, el: 6 }
+const NIGHT: Atmosphere = { top: 0x070b22, horizon: 0x24305e, bottom: 0x10161f, sun: 0x9fb4ff, sunIntensity: 0.55, hemi: 0.32, fog: 0x1b2347, night: 1, az: 140, el: 40 }
+
+const [, , cz] = PLACES.chicago.at
+const [, , lz] = PLACES.laneTech.at
+const [, , pz] = PLACES.crownPoint.at
+const [, , uz] = PLACES.pnw.at
+const [, , sz] = PLACES.seattle.at
+const [, , bz] = PLACES.brazil.at
+const [ax, , az] = PLACES.apollo.at
+const [nx, , nz] = NEEDLE
+
+/** Camera for a diorama beside the road: just off the road, looking ahead, so the Needle stays at the vanishing point. */
+function beside([x, , z]: V3, opts: { back?: number; height?: number; aim?: number; look?: number } = {}) {
+  const side = Math.sign(x)
+  const { back = 84, height = 30, aim = 12, look = 11 } = opts
+  return { cam: [-side * 13, height, z + back] as V3, target: [side * aim, look, z - 10] as V3, card: (side < 0 ? "right" : "left") as Stop["card"] }
+}
+
+export const STOPS: Stop[] = [
+  // 0 · Hero: the whole road, Needle on the horizon.
+  { cam: [96, 150, 185], target: [-8, 0, -300], atmo: DAWN, gear: "none", ken: kenAt(cz + 13), card: "left", next: "walk" },
+  // 1 · Chicago
+  { ...beside(PLACES.chicago.at, { height: 34, look: 16, aim: 14, back: 92 }), atmo: MORNING, gear: "beanie", ken: kenAt(cz + 13), next: "walk" },
+  // 2 · Lane Tech
+  { ...beside(PLACES.laneTech.at), atmo: MORNING, gear: "backpack", ken: kenAt(lz + 13, 4), next: "walk" },
+  // 3 · Crown Point
+  { ...beside(PLACES.crownPoint.at), atmo: NOON, gear: "laptop", ken: kenAt(pz + 13), next: "walk" },
+  // 4 · Purdue Northwest
+  { ...beside(PLACES.pnw.at), atmo: AFTERNOON, gear: "gradcap", ken: kenAt(uz + 13, 4), next: "fly" },
+  // 5 · Seattle, Day 1
+  { ...beside(PLACES.seattle.at, { height: 32, look: 13 }), atmo: GOLDEN, gear: "lanyard", ken: kenAt(sz + 13), next: "walk" },
+  // 6 · Brazil
+  { ...beside(PLACES.brazil.at), atmo: GOLDEN, gear: "hardhat", ken: kenAt(bz + 13, 5), next: "walk" },
+  // 7 · Apollo
+  { ...beside(PLACES.apollo.at, { height: 34, look: 22, back: 104 }), atmo: DUSK, gear: "helmet", ken: kenAt(az + 14), next: "rocket" },
+  // 8 · On top of the Needle at night.
+  { cam: [nx + 50, 134, nz + 72], target: [nx + 2, 131, nz + 2], atmo: NIGHT, gear: "none", ken: [nx + 12.5, 0.4 + 108 * 1.2, nz + 17.5], card: "left" },
+]
+
+/** Extra camera waypoints inside a transition, keyed by the stop they leave from. */
+export const VIA: Record<number, { cam: V3; target: V3 }> = {
+  4: { cam: [6, 100, -470], target: [-12, 50, -600] },
+  7: { cam: [ax + 70, 110, az - 20], target: [ax, 260, az - 40] },
+}

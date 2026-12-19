@@ -340,26 +340,22 @@ Passionate software engineer with expertise in full-stack web development and cl
 
 ## Portfolio Website Details
 
-### Current Portfolio (viteproject)
-- **Tech Stack**: React, TypeScript, Tailwind CSS, Vite
-- **Features**: 
-  - Modern, responsive design
-  - Glass morphism effects
-  - Smooth animations
-  - Dark/light theme support
-  - Contact form functionality
-  - Project showcase with GitHub integration
-- **Components**: Navigation, Hero, About, Projects, Resume, Contact, Footer
+### Current Portfolio (main) — "Built brick by brick"
+- **Tech Stack**: Next.js 16, React 19, TypeScript, Tailwind CSS 4, three.js
+- **Concept**: a scroll-driven, brick-built 3D journey with the Space Needle on the horizon the whole way:
+  Chicago → Lane Tech → Crown Point → Purdue Northwest → (flight west) → Seattle, Day 1 → Brazil (Amazon's build
+  system, as a brick factory) → Apollo (Amazon's deployment system, as a rocket launch) → the top of the Needle at night.
+- **How it works**: models are voxel grids (`main/lib/bricks/grid.ts`) packed into real brick sizes and drawn as
+  instanced meshes with studs (`main/lib/bricks/build.ts`); the world and camera path live in `main/lib/world/`.
+  A minifigure walks the road between stops and changes headgear at each one.
+- **Copy**: `main/data/journey.ts` (journey stops) and `main/data/profile.ts` (work, résumé roles, toolbox).
+- **Sections**: journey stops, Sets (case studies at `/work/[slug]`), Instructions (résumé), Parts list (toolbox),
+  MOCs (side projects), Contact.
 
-### Previous Portfolio (oldcode)
-- **Tech Stack**: Vanilla JavaScript, HTML, CSS
-- **Features**:
-  - Dark mode toggle
-  - Responsive navigation
-  - Animated skill progress circles
-  - Interactive coding journey timeline
-  - Smooth scrolling sections
-  - Google Maps integration
+### Previous Portfolios
+- Swiss editorial layout in `main` (Oct 2026), replaced by the brick journey (Dec 2026).
+- `viteproject`: React, TypeScript, Tailwind CSS, Vite.
+- `oldcode`: vanilla JavaScript, HTML, CSS.
 
 ## Additional Notes
 

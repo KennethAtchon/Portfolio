@@ -1,13 +1,26 @@
 import type { ReactNode } from "react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { Arrow } from "@/components/arrow"
+import { Arrow } from "@/components/brick-ui"
 import { figures } from "@/components/figures"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { cards, featuredProjects, work } from "@/data/profile"
 
 type Params = { slug: string }
+
+// Same colours as the set boxes on the home page, in the same order.
+const BOX = [
+  { bg: "#d01012", fg: "#fff" },
+  { bg: "#006cb7", fg: "#fff" },
+  { bg: "#ffcd03", fg: "#15191d" },
+  { bg: "#00852b", fg: "#fff" },
+  { bg: "#fe8a18", fg: "#15191d" },
+  { bg: "#36aebf", fg: "#15191d" },
+  { bg: "#15191d", fg: "#ffcd03" },
+  { bg: "#a0bcac", fg: "#15191d" },
+]
+const chip = ["bg-red text-white", "bg-blue text-white", "bg-yellow", "bg-green text-white", "bg-orange", "bg-azure", "bg-white"]
 
 export function generateStaticParams(): Params[] {
   return cards.map((c) => ({ slug: c.slug }))
@@ -19,18 +32,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return card ? { title: card.title, description: card.blurb } : {}
 }
 
-function Heading({ children }: { children: string }) {
-  return <h2 className="caps text-[10.5px] text-ink-3 lg:sticky lg:top-8">{children}</h2>
-}
-
-function Row({ title, children }: { title: string; children: ReactNode }) {
+function Section({ label, title, children }: { label: string; title: string; children: ReactNode }) {
   return (
-    <div className="grid gap-5 border-t border-rule-soft py-10 lg:grid-cols-12 lg:gap-x-[34px]">
-      <div className="min-w-0 lg:col-span-3">
-        <Heading>{title}</Heading>
+    <section className="grid gap-6 border-t-[2.5px] border-dashed border-ink/20 py-12 lg:grid-cols-12 lg:gap-x-10">
+      <div className="lg:col-span-3">
+        <div className="lg:sticky lg:top-28">
+          <p className="label text-ink-3">{label}</p>
+          <h2 className="mt-2 text-[30px] font-extrabold leading-none tracking-[-0.025em]">{title}</h2>
+        </div>
       </div>
-      <div className="min-w-0 lg:col-span-8">{children}</div>
-    </div>
+      <div className="min-w-0 lg:col-span-9">{children}</div>
+    </section>
   )
 }
 
@@ -39,156 +51,172 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
   const index = cards.findIndex((c) => c.slug === slug)
   if (index < 0) notFound()
   const card = cards[index]
+  const box = BOX[index % BOX.length]
   const next = cards[(index + 1) % cards.length]
   const amazon = work.find((w) => w.id === slug)
   const project = featuredProjects.find((p) => p.slug === slug)
   const Figure = amazon ? figures[amazon.figure] : null
+  const badge = card.badge ?? amazon?.metrics[0]
+  const stack = amazon?.stack ?? project?.stack ?? []
 
   const meta = amazon
-    ? [
-        { label: "Company", value: "Amazon" },
-        ...(amazon.period ? [{ label: "When", value: amazon.period }] : []),
-        { label: "Stack", value: amazon.stack.join(", ") },
-      ]
+    ? [{ label: "Built at", value: "Amazon" }, ...(amazon.period ? [{ label: "When", value: amazon.period }] : []), { label: "Pieces", value: `${stack.length} technologies` }]
     : project
       ? [
           { label: "Type", value: project.kind },
           { label: "Status", value: project.status },
-          { label: "Stack", value: project.stack.join(", ") },
+          { label: "Pieces", value: `${stack.length} technologies` },
         ]
       : []
 
   return (
-    <div id="top">
+    <div id="top" className="min-h-screen bg-paper">
       <SiteHeader />
-      <main className="mx-auto max-w-[1536px] px-5 md:px-[50px]">
-        <a href="/#work" className="caps mt-12 inline-flex items-center gap-3 text-[10.5px] text-ink-3 hover:text-blue">
-          <Arrow className="rotate-180" />
-          All work
+      <main className="mx-auto max-w-[1280px] px-4 pt-28 md:px-8 md:pt-32">
+        <a href="/#sets" className="brick brick-white brick-sm">
+          <Arrow dir="left" />
+          All sets
         </a>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-x-[34px]">
-          <div className="lg:col-span-8">
-            <p className="flex items-center gap-5">
-              <span className="text-[32px] font-[350] leading-none text-blue">{String(index + 1).padStart(2, "0")}</span>
-              <span className="caps text-[10.5px] tracking-[0.22em] text-ink-3">{card.category}</span>
-            </p>
-            <h1 className="mt-6 text-[clamp(3.2rem,8vw,124px)] font-[420] leading-[0.9] tracking-[-0.042em]">{card.title}</h1>
-            <p className="mt-7 max-w-[34ch] text-balance text-[clamp(1.4rem,2.2vw,30px)] leading-[1.25] tracking-[-0.012em] text-ink-2">
-              {amazon ? amazon.title : card.blurb}
-            </p>
-          </div>
-          <dl className="self-end border-t border-rule-soft lg:col-span-4">
-            {meta.map((m) => (
-              <div key={m.label} className="border-b border-rule-soft py-[14px]">
-                <dt className="caps text-[10.5px] text-ink-3">{m.label}</dt>
-                <dd className="mt-2 text-[18px] leading-[1.35]">{m.value}</dd>
+        {/* The box front. */}
+        <div className="plate mt-10 overflow-hidden" style={{ background: box.bg, color: box.fg }}>
+          <div className="grid gap-8 p-6 md:p-10 lg:grid-cols-12">
+            <div className="flex flex-col lg:col-span-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="label rounded-md border-2 border-ink bg-white px-2 py-1 font-bold text-ink">Set {String(index + 1).padStart(2, "0")}</span>
+                <span className="label font-bold">{card.category}</span>
               </div>
-            ))}
-          </dl>
+              <h1 className="mt-6 text-[clamp(3rem,7vw,96px)] font-extrabold leading-[0.88] tracking-[-0.045em]">{card.title}</h1>
+              <p className="mt-6 max-w-[30ch] text-balance text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-[1.3]">{amazon ? amazon.title : card.blurb}</p>
+              <dl className="mt-auto grid grid-cols-3 gap-3 pt-10">
+                {meta.map((m) => (
+                  <div key={m.label} className="rounded-xl border-2 border-ink bg-white p-3 text-ink">
+                    <dt className="label text-ink-3">{m.label}</dt>
+                    <dd className="mt-1.5 text-[15px] font-bold leading-snug">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="relative lg:col-span-6">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border-[2.5px] border-ink bg-ink">
+                <img src={card.image.src} alt={card.image.alt} className={`absolute inset-0 size-full object-cover ${card.image.frame === "device" ? "object-left-top" : ""}`} />
+              </div>
+              {badge && (
+                <span className="absolute -bottom-5 -left-4 grid size-[120px] -rotate-6 place-items-center rounded-full border-[2.5px] border-ink bg-yellow p-3 text-center text-ink shadow-[0_5px_0_var(--ink)]">
+                  <span>
+                    <span className="block font-display text-[30px] font-extrabold leading-none tracking-[-0.03em]">{badge.value}</span>
+                    <span className="mt-1 block text-[11px] font-bold leading-tight">{badge.label}</span>
+                  </span>
+                </span>
+              )}
+              <p className="label mt-3 text-right opacity-80">
+                {card.image.credit ? (
+                  <>
+                    Photo:{" "}
+                    <a href={card.image.credit.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                      {card.image.credit.name}
+                    </a>{" "}
+                    / Unsplash
+                  </>
+                ) : (
+                  "Real screenshot, demo mode with a simulated market"
+                )}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <figure className="mt-14">
-          {card.image.frame === "device" ? (
-            <div className="relative overflow-hidden bg-[#1b1d22] px-[6%] pt-[5%]">
-              <img src={card.image.src} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-2xl" />
-              <div className="relative rounded-t-[26px] bg-[#0d0e10] p-[10px] pb-0 shadow-[0_40px_80px_-20px_rgb(0_0_0/0.8),inset_0_0_0_1px_rgb(255_255_255/0.08)]">
-                <img src={card.image.src} alt={card.image.alt} className="block w-full rounded-t-[18px]" />
-              </div>
-            </div>
-          ) : (
-            <img src={card.image.src} alt={card.image.alt} className="aspect-[21/9] w-full object-cover" />
-          )}
-          <figcaption className="caps mt-4 text-[10px] text-ink-3">
-            {card.image.credit ? (
-              <>
-                Photograph by{" "}
-                <a href={card.image.credit.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-ink">
-                  {card.image.credit.name}
-                </a>{" "}
-                on Unsplash
-              </>
-            ) : (
-              "Real screenshot, demo mode with a simulated market"
-            )}
-          </figcaption>
-        </figure>
-
-        <div className="mt-16">
+        <div className="mt-10">
           {amazon && (
             <>
-              <Row title="Context">
-                <p className="text-pretty text-[clamp(1.35rem,1.9vw,26px)] leading-[1.42] tracking-[-0.01em]">{amazon.context}</p>
-              </Row>
-              <Row title="What I did">
-                <ol className="space-y-6">
+              <Section label="Why this set exists" title="The problem">
+                <p className="text-pretty text-[clamp(1.25rem,1.8vw,1.5rem)] font-medium leading-[1.5]">{amazon.context}</p>
+              </Section>
+              <Section label="Build steps" title="What I did">
+                <ol className="grid gap-5">
                   {amazon.did.map((d, i) => (
-                    <li key={d} className="grid grid-cols-[44px_1fr] text-pretty text-[19px] leading-[1.55] text-ink-2">
-                      <span className="text-blue">{String(i + 1).padStart(2, "0")}</span>
-                      {d}
+                    <li key={d} className="plate flex gap-5 p-5 shadow-[4px_5px_0_var(--ink)]">
+                      <span className="step shrink-0">{i + 1}</span>
+                      <p className="self-center text-pretty text-[17px] leading-[1.6] text-ink-2">{d}</p>
                     </li>
                   ))}
                 </ol>
-              </Row>
+              </Section>
               {Figure && (
-                <Row title="How it works">
+                <Section label="Exploded view" title="How it works">
                   <figure>
-                    <div className="overflow-x-auto border border-rule-soft bg-[#f6f3eb] p-5 md:p-8">
+                    <div className="plate overflow-x-auto p-5 md:p-8">
                       <Figure />
                     </div>
-                    <figcaption className="mt-3 text-[15px] text-ink-3">
-                      <span className="caps mr-3 text-[10px]">Fig. 1</span>
+                    <figcaption className="mt-4 text-[15px] text-ink-3">
+                      <span className="label mr-3 font-bold text-ink">Fig. 1</span>
                       {amazon.caption}
                     </figcaption>
                   </figure>
-                </Row>
+                </Section>
               )}
-              <Row title="Outcome">
-                <p className="text-pretty text-[clamp(1.35rem,1.9vw,26px)] leading-[1.42] tracking-[-0.01em]">{amazon.outcome}</p>
-                <div className="mt-10 flex flex-wrap gap-x-14 gap-y-8">
-                  {amazon.metrics.map((m) => (
-                    <div key={m.label}>
-                      <p className="text-[56px] font-[380] leading-none tracking-[-0.03em] text-blue">{m.value}</p>
-                      <p className="caps mt-3 text-[10px] text-ink-3">{m.label}</p>
+              <Section label="Finished model" title="What changed">
+                <p className="text-pretty text-[clamp(1.25rem,1.8vw,1.5rem)] font-medium leading-[1.5]">{amazon.outcome}</p>
+                <div className="mt-10 flex flex-wrap gap-5">
+                  {amazon.metrics.map((m, i) => (
+                    <div key={m.label} className={`rounded-2xl border-[2.5px] border-ink px-6 py-5 shadow-[4px_5px_0_var(--ink)] ${["bg-yellow", "bg-white", "bg-azure"][i % 3]}`}>
+                      <p className="font-display text-[52px] font-extrabold leading-none tracking-[-0.04em]">{m.value}</p>
+                      <p className="label mt-3 font-bold">{m.label}</p>
                     </div>
                   ))}
                 </div>
-              </Row>
+              </Section>
             </>
           )}
           {project && (
             <>
-              <Row title="Overview">
-                <p className="text-pretty text-[clamp(1.35rem,1.9vw,26px)] leading-[1.42] tracking-[-0.01em]">{project.summary}</p>
-              </Row>
+              <Section label="What’s in the box" title="Overview">
+                <p className="text-pretty text-[clamp(1.25rem,1.8vw,1.5rem)] font-medium leading-[1.5]">{project.summary}</p>
+              </Section>
               {project.flow && (
-                <Row title="How it works">
-                  <ol className="space-y-5">
+                <Section label="Build steps" title="How it works">
+                  <ol className="flex flex-wrap items-center gap-3">
                     {project.flow.map((s, i) => (
-                      <li key={s} className="grid grid-cols-[44px_1fr] border-b border-rule-soft pb-5 text-[21px] last:border-0">
-                        <span className="text-blue">{String(i + 1).padStart(2, "0")}</span>
-                        {s}
+                      <li key={s} className="flex items-center gap-3">
+                        <span className="plate flex items-center gap-3 px-4 py-3 shadow-[3px_4px_0_var(--ink)]">
+                          <span className="step !h-9 !min-w-9 !text-[17px]">{i + 1}</span>
+                          <span className="text-[17px] font-semibold">{s}</span>
+                        </span>
+                        {i < project.flow!.length - 1 && <Arrow className="text-ink-3" />}
                       </li>
                     ))}
                   </ol>
-                </Row>
+                </Section>
               )}
-              <Row title="Stack">
-                <p className="text-[19px] leading-[1.6] text-ink-2">{project.stack.join(" · ")}</p>
-              </Row>
             </>
           )}
+          <Section label="Parts list" title="Stack">
+            <ul className="flex flex-wrap gap-x-2.5 gap-y-4">
+              {stack.map((s, i) => (
+                <li
+                  key={s}
+                  className={`relative rounded-md border-2 border-ink px-3 py-1.5 text-[15px] font-semibold ${chip[i % chip.length]} before:absolute before:-top-[6px] before:left-2 before:h-[5px] before:w-3 before:rounded-t-[3px] before:border-2 before:border-b-0 before:border-ink before:bg-inherit`}
+                >
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </Section>
         </div>
 
-        <a href={`/work/${next.slug}`} className="group mt-10 grid gap-4 border-t border-rule pt-10 lg:grid-cols-12 lg:gap-x-[34px]">
-          <span className="caps text-[10.5px] text-ink-3 lg:col-span-3">Next project</span>
-          <span className="flex items-center justify-between gap-6 lg:col-span-9">
-            <span className="text-[clamp(2.2rem,5vw,72px)] leading-none tracking-[-0.035em] transition-colors group-hover:text-blue">{next.title}</span>
-            <Arrow className="h-5 w-14 text-blue transition-transform group-hover:translate-x-2" />
+        <a href={`/work/${next.slug}`} className="group plate mt-6 flex flex-wrap items-center justify-between gap-6 p-6 md:p-8" style={{ background: BOX[(index + 1) % BOX.length].bg, color: BOX[(index + 1) % BOX.length].fg }}>
+          <span>
+            <span className="label font-bold">Next set</span>
+            <span className="mt-2 block text-[clamp(2rem,5vw,64px)] font-extrabold leading-none tracking-[-0.04em]">{next.title}</span>
+          </span>
+          <span className="brick">
+            Open it
+            <Arrow className="transition-transform group-hover:translate-x-1" />
           </span>
         </a>
       </main>
-      <SiteFooter />
+      <div className="h-24" />
+      <SiteFooter tone="night" />
     </div>
   )
 }

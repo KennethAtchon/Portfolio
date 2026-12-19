@@ -1,20 +1,20 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Inter, Newsreader } from "next/font/google"
+import { Bricolage_Grotesque, Geist_Mono, Inter } from "next/font/google"
 import { person } from "@/data/profile"
 import "./globals.css"
 
-const newsreader = Newsreader({ subsets: ["latin"], axes: ["opsz"], variable: "--font-newsreader", display: "swap" })
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" })
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" })
 
 const description =
-  "Kenneth Atchon is a software engineer at Amazon working on web platform, authentication and mobile: CloudFront and Lambda@Edge, cross-site sessions, Module Federation performance and React Native."
+  "Kenneth Atchon is a software engineer at Amazon in Seattle. Scroll a brick-built journey from Chicago to the Space Needle: sign-in, sessions, edge platforms on CloudFront and Lambda@Edge, Module Federation performance and React Native."
 
 export const metadata: Metadata = {
   metadataBase: new URL(person.site),
   title: {
-    default: "Kenneth Atchon · Software Engineer",
+    default: "Kenneth Atchon · Built brick by brick",
     template: "%s · Kenneth Atchon",
   },
   description,
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#fbf9f1",
+  themeColor: "#ffcd03",
   colorScheme: "light",
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${inter.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${inter.variable} ${geistMono.variable}`}>
       <body>{children}</body>
     </html>
   )

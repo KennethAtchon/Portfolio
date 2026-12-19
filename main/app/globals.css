@@ -1,28 +1,35 @@
 @import "tailwindcss";
 
-/* Swiss editorial: warm paper, black serif type, hairline rules, one ultramarine accent.
-   Values measured from the reference mock (Swiss Editorial Software Portfolio.png). */
+/* Brick-built: the palette of a toy box and the layout of an instruction booklet. Primary colours,
+   thick black outlines, hard offset shadows, studs on top of anything you can press. */
 :root {
-  --paper: #fbf9f1;
-  --ink: #111111;
-  --ink-2: #2b2927;
-  --ink-3: #6b6865;
-  --rule: #b0aeab;
-  --rule-soft: #d8d5ce;
-  --blue: #0b3cb6;
+  --paper: #fbf8ef;
+  --ink: #15191d;
+  --ink-2: #33393f;
+  --ink-3: #69707a;
+  --rule: #15191d;
+  --rule-soft: #d9d4c7;
+  --red: #d01012;
+  --yellow: #ffcd03;
+  --blue: #006cb7;
+  --green: #00852b;
+  --orange: #fe8a18;
+  --azure: #36aebf;
+  --callout: #dcebf7;
+  --night: #0b1230;
 
   /* Palette read by components/figures.tsx */
   --fg: var(--ink);
-  --fg-2: #4a4743;
-  --fg-3: #85817b;
-  --s0: #f3f0e6;
-  --s1: var(--paper);
-  --s2: #f6f3eb;
-  --s3: #ece8de;
-  --ov-xs: rgb(17 17 17 / 0.03);
-  --ov-sm: rgb(17 17 17 / 0.06);
-  --ov-md: rgb(17 17 17 / 0.16);
-  --ov-lg: rgb(17 17 17 / 0.26);
+  --fg-2: #3f464d;
+  --fg-3: #7b828a;
+  --s0: #f3efe4;
+  --s1: #ffffff;
+  --s2: #ffffff;
+  --s3: #f1ede2;
+  --ov-xs: rgb(21 25 29 / 0.03);
+  --ov-sm: rgb(21 25 29 / 0.06);
+  --ov-md: rgb(21 25 29 / 0.35);
+  --ov-lg: rgb(21 25 29 / 0.5);
   --ember: var(--blue);
   --ember-lift: var(--blue);
   --on-ember: #ffffff;
@@ -35,77 +42,343 @@
   --color-ink-3: var(--ink-3);
   --color-rule: var(--rule);
   --color-rule-soft: var(--rule-soft);
+  --color-red: var(--red);
+  --color-yellow: var(--yellow);
   --color-blue: var(--blue);
+  --color-green: var(--green);
+  --color-orange: var(--orange);
+  --color-azure: var(--azure);
+  --color-callout: var(--callout);
+  --color-night: var(--night);
 
-  --font-serif: var(--font-newsreader), "Times New Roman", serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
   ::selection {
-    background: var(--blue);
-    color: #fff;
+    background: var(--yellow);
+    color: var(--ink);
   }
   :focus-visible {
-    outline: 2px solid var(--blue);
+    outline: 3px solid var(--blue);
     outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-/* Small capitals label in the sans, as in "SOFTWARE ENGINEER" and "PLATFORM · WEB". */
-@utility caps {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1;
-  letter-spacing: 0.2em;
+/* Mono label, as on a part number. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-/* Spaced serif capitals, as in "SELECTED WORK". */
-@utility serif-caps {
-  font-family: var(--font-serif);
-  text-transform: uppercase;
-  letter-spacing: 0.28em;
 }
 
-/* Blue call to action with an arrow and an underline rule ("SEE MY WORK →"). In the components
-   layer so utilities such as `hidden` can still override it. */
 @layer components {
-  .cta {
-    align-items: center;
-    gap: 22px;
-    padding-bottom: 9px;
-    border-bottom: 1.5px solid currentColor;
-    color: var(--blue);
-    font-family: var(--font-sans);
-    font-weight: 500;
-    text-transform: uppercase;
-    transition: gap 0.25s ease;
+  /* A plate of plastic: outline, rounded corners, a hard shadow. */
+  .plate {
+    background: #fff;
+    border: 2.5px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 6px 7px 0 var(--ink);
   }
-  .cta:hover {
-    gap: 30px;
+
+  /* A pressable brick. Two studs on top; it sinks when pressed. */
+  .brick {
+    --brick: var(--yellow);
+    --brick-ink: var(--ink);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px 11px;
+    margin-top: 8px;
+    background: var(--brick);
+    color: var(--brick-ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 9px;
+    box-shadow: 0 5px 0 var(--ink);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    white-space: nowrap;
+  }
+  .brick::before,
+  .brick::after {
+    content: "";
+    position: absolute;
+    top: -9px;
+    width: 20px;
+    height: 8px;
+    background: var(--brick);
+    border: 2.5px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+  }
+  .brick::before {
+    left: 16px;
+  }
+  .brick::after {
+    right: 16px;
+  }
+  .brick:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--ink);
+  }
+  .brick:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .brick-red {
+    --brick: var(--red);
+    --brick-ink: #fff;
+  }
+  .brick-blue {
+    --brick: var(--blue);
+    --brick-ink: #fff;
+  }
+  .brick-white {
+    --brick: #fff;
+  }
+  .brick-green {
+    --brick: var(--green);
+    --brick-ink: #fff;
+  }
+  .brick-sm {
+    padding: 9px 14px 8px;
+    font-size: 14px;
+  }
+  .brick-sm::before,
+  .brick-sm::after {
+    width: 15px;
+    height: 7px;
+    top: -8px;
+  }
+  .brick-sm::before {
+    left: 11px;
+  }
+  .brick-sm::after {
+    right: 11px;
+  }
+
+  /* The step number in an instruction booklet. */
+  .step {
+    display: inline-grid;
+    place-items: center;
+    min-width: 54px;
+    height: 54px;
+    padding: 0 10px;
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--yellow);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  /* "Parts for this step" callout. */
+  .callout {
+    background: var(--callout);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+  }
+
+  /* A polaroid taped to the page. */
+  .polaroid {
+    background: #fff;
+    padding: 10px 10px 0;
+    border: 1.5px solid rgb(21 25 29 / 0.15);
+    box-shadow: 0 14px 30px -10px rgb(21 25 29 / 0.45);
+    transform: rotate(var(--tilt, -3deg));
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .polaroid:hover {
+    transform: rotate(0deg) scale(1.03);
+  }
+  .polaroid::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 84px;
+    height: 24px;
+    margin-left: -42px;
+    background: rgb(255 236 150 / 0.75);
+    transform: rotate(-4deg);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+
+  /* Studs seen from the side, sitting on the top edge of a plate. */
+  .stud-edge {
+    height: 11px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='11'%3E%3Cpath d='M9 12V4.2a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3V12' fill='%23fbf8ef' stroke='%2315191d' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x;
+  }
+
+  /* A row of studs as a section divider. */
+  .studs {
+    height: 14px;
+    background-image: radial-gradient(circle at 50% 55%, var(--stud, var(--ink)) 0 5.5px, transparent 6.5px);
+    background-size: 22px 14px;
+    background-repeat: repeat-x;
+    opacity: var(--stud-o, 0.14);
+  }
+}
+
+/* ── The 3D world behind the journey ────────────────────────────────────────────────────────────── */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(#bfdcf5, #f7e1c9 55%, #8fbf86 56%, #6fa96a);
+}
+.world-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.world[data-state="ready"] .world-canvas {
+  opacity: 1;
+}
+.world-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background:
+    radial-gradient(circle at 50% 120%, rgb(255 205 3 / 0.35), transparent 60%),
+    linear-gradient(#bfdcf5, #f7e1c9 60%, #8fbf86 61%, #6fa96a);
+}
+.world[data-state="fallback"] .world-fallback {
+  display: block;
+}
+.world[data-state="fallback"] .world-canvas,
+.world[data-state="fallback"] .world-loader {
+  display: none;
+}
+.world-loader {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: opacity 0.5s ease;
+}
+.world[data-state="ready"] .world-loader {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader-brick {
+  width: 26px;
+  height: 14px;
+  background: var(--red);
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  position: relative;
+  animation: hop 0.8s ease-in-out infinite;
+}
+.loader-brick::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 3px;
+  width: 16px;
+  height: 4px;
+  background: radial-gradient(circle, var(--red) 0 3px, transparent 3.5px) 0 0 / 8px 4px repeat-x;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-6px) rotate(-6deg);
   }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes snap {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-4deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(6px);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .rise {
     animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.1, 1) both;
     animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .snap {
+    animation: snap 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+  .bob {
+    animation: bob 1.6s ease-in-out infinite;
+  }
+  /* Chapter cards snap in when they reach the middle of the screen. */
+  .stop-card {
+    transition:
+      opacity 0.5s ease,
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  .stop[data-active="false"] .stop-card {
+    opacity: 0;
+    transform: translateY(40px) rotate(-1.5deg);
   }
   .draw .ln {
     stroke-dasharray: var(--len, 600);
@@ -117,15 +390,20 @@
   }
 }
 @keyframes draw {
-  from { stroke-dashoffset: var(--len, 600); }
-  to { stroke-dashoffset: 0; }
+  from {
+    stroke-dashoffset: var(--len, 600);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 @keyframes cell {
-  from { opacity: 0; transform: scale(0.5); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
