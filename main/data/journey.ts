@@ -100,12 +100,11 @@ export const stops: Stop[] = [
   {
     id: "brazil",
     step: 6,
-    place: "Brazil · Amazon",
+    place: "Shared builds · Amazon",
     title: "The brick factory.",
-    line: "I built both A to Z sites locally to check that one frontend could serve guests and employees.",
+    line: "One pipeline built the frontend, HTML renderer and backend router. I fixed merge conflicts and failing tests to keep releases moving.",
     stats: [
-      { value: "2", label: "domains" },
-      { value: "1", label: "shared frontend" },
+      { value: "300+", label: "tenants on the signed-in site" },
     ],
     photo: { src: "/journey/brazil.webp", alt: "A brick factory stamping bricks on a conveyor, labelled Brazil", caption: "Brazil, artist’s impression" },
     link: { label: "How the shared frontend works", href: "/work/platform" },
@@ -114,9 +113,9 @@ export const stops: Stop[] = [
   {
     id: "apollo",
     step: 7,
-    place: "Apollo · Amazon",
+    place: "Releases · Amazon",
     title: "Liftoff.",
-    line: "On call, I helped teams get releases moving again by clearing pipeline blockers and fixing recurring test failures.",
+    line: "Sometimes a rollback would break newer changes. I worked with the affected team to find a fix that preserved those changes.",
     stats: [
       { value: "18", label: "production deployments" },
     ],

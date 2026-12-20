@@ -80,11 +80,11 @@ export const work: Work[] = [
   },
   {
     id: "federation",
-    title: "Made a 300+ tenant micro-frontend platform load faster",
+    title: "Made the signed-in A to Z site load faster",
     short: "Fewer network round trips through webpack chunk consolidation, chosen by measuring every option.",
     period: "2026",
     context:
-      "The platform is assembled at runtime from micro-frontends with webpack Module Federation, serving more than 300 tenants. Each page load fired a chain of small chunk requests, and every extra round trip delayed the moment users could see and use the page.",
+      "The signed-in site serves 300+ tenants. It assembles their micro-frontends at runtime using webpack Module Federation. Each page load fired a chain of small chunk requests, and every extra round trip delayed the moment users could see and use the page.",
     did: [
       "Worked out how Module Federation’s share keys and shared scopes decide which copy of a shared dependency, such as React, actually loads. Nothing could change safely until that was understood.",
       "Prototyped the aggressive options: consolidating chunks into one, folding node_modules into vendor chunks, and merging small chunks with minChunkSize.",
@@ -192,8 +192,8 @@ export const roles: Role[] = [
       "Adapted one micro-frontend shell to select the right modules for public and signed-in visitors. Built both sites locally and verified each configuration in a personal development stack.",
       "Built a package ownership map for incident triage and integrated it into team AI tooling to identify likely sources of failures and summarize findings in incident tickets.",
       "Automated code change requests for routine tenant onboarding and module removal with AI agents. Engineers retained responsibility for code approval and ticket closure.",
-      "Resolved hundreds of tenant issues on call, tuned alarms, unblocked deployments and submitted fixes for recurring test failures.",
-      "Reduced page load times across 300+ tenants by consolidating webpack Module Federation chunks and benchmarking configurations with Playwright.",
+      "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
+      "Reduced page load times on the signed-in site by consolidating webpack Module Federation chunks and benchmarking configurations with Playwright.",
       "Migrated eight Amazon A to Z sign-in screens from native iOS and Android to React Native, helping the team release updates 4x faster.",
       "Drove dark-mode theming across 89 tenants; designed a Lambda@Edge cookie rotation that cut theme propagation from 15 minutes to seconds and raised CloudFront cache hits from 8% to 9.3%; root-caused a cross-tenant CSS bleed in a legacy Ruby asset gem.",
     ],
@@ -251,7 +251,7 @@ export const certificates = [
 
 export const toolbox: { group: string; items: string[]; proof: string }[] = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java", "Swift", "Objective-C", "SQL", "C++"], proof: "TypeScript daily at Amazon and at home" },
-  { group: "Web & platform", items: ["React", "Next.js", "Webpack 5", "Module Federation", "Node.js", "Bun", "Hono", "NestJS"], proof: "300+ tenant micro-frontend platform at Amazon" },
+  { group: "Web & platform", items: ["React", "Next.js", "Webpack 5", "Module Federation", "Node.js", "Bun", "Hono", "NestJS"], proof: "Signed-in A to Z site serving 300+ tenants" },
   { group: "Cloud & edge", items: ["CloudFront", "Lambda@Edge", "AWS WAF", "API Gateway", "ECS", "AWS Lambda", "Amplify", "Firebase", "Azure"], proof: "AWS at Amazon; Firebase in Azelify and DidiServices" },
   { group: "Auth & security", items: ["Sessions", "Cookies & SameSite", "JWT", "Two-person review", "WAF tuning"], proof: "Two years on Amazon sign-in and sessions" },
   { group: "Mobile", items: ["React Native", "iOS", "Android", "GraphQL", "Accessibility"], proof: "A to Z sign-in, rebuilt in React Native" },
@@ -399,7 +399,7 @@ export const cards: Card[] = [
     slug: "federation",
     category: "Amazon · Performance",
     title: "Federated Frontend",
-    blurb: "300+ tenants, one request where there were many.",
+    blurb: "Fewer requests on the signed-in site serving 300+ tenants.",
     image: { src: "/sets/federation.webp", alt: "A heap of small colored bricks rides a conveyor into a yellow Consolidator machine and comes out as one big brick labeled bundle.js, next to a board of measured configs" },
   },
   {
