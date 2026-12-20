@@ -177,105 +177,19 @@ export function SessionsFigure() {
 }
 
 export function FederationFigure() {
-  const id = "fed"
-  const t0 = 104
-  const before: [string, number, number][] = [
-    ["remoteEntry.js", 0, 52],
-    ["chunk-a.js", 52, 100],
-    ["chunk-b.js", 58, 112],
-    ["shared/react", 100, 150],
-    ["chunk-c.js", 112, 168],
-    ["vendors-x.js", 150, 214],
-  ]
-  const after: [string, number, number][] = [
-    ["remoteEntry.js", 0, 52],
-    ["bundle.js", 52, 124],
-  ]
-  const row = 18
-  const bar = (name: string, a: number, b: number, y: number, accent: boolean) => (
-    <g key={`${name}${y}`}>
-      <T x={t0 - 8} y={y + 9.5} anchor="end" size={9} fill="var(--fg-2)">
-        {name}
-      </T>
-      <rect x={t0 + a} y={y} width={b - a} height={12} rx={3} fill={accent ? "var(--ember)" : "var(--ov-lg)"} />
-    </g>
-  )
-  const afterY = 36 + before.length * row + 32
-  const axisY = afterY + after.length * row + 12
-  const cols = 6
-  const rows = 6
-  const mx = 380
-  const my = 42
-  const cell = 24
   return (
-    <Frame
-      viewBox="0 0 566 290"
-      label="Request waterfall. Before: the remote entry triggers six chained chunk requests. After: the remote entry and one consolidated bundle, finishing much sooner. Beside it, a test matrix of configuration combinations, each measured with Playwright; the shipped option is highlighted."
-    >
-      <Markers id={id} />
-      <T x={0} y={16} size={10} weight={600} fill="var(--fg)">
-        BEFORE
-      </T>
-      {before.map(([n, a, b], i) => bar(n, a, b, 30 + i * row, false))}
-      <T x={0} y={afterY - 10} size={10} weight={600} fill="var(--ember-lift)">
-        AFTER
-      </T>
-      {after.map(([n, a, b], i) => bar(n, a, b, afterY + i * row, true))}
-      <Arrow id={id} d={`M${t0},${axisY} H${t0 + 236}`} />
-      <T x={t0 + 236} y={axisY + 14} anchor="end" size={8.5} fill="var(--fg-3)">
-        time
-      </T>
-      <line x1={t0 + 124} y1={afterY - 4} x2={t0 + 124} y2={axisY} stroke="var(--ember)" strokeDasharray="3 3" />
-      <line x1={t0 + 214} y1={28} x2={t0 + 214} y2={axisY} stroke="var(--fg-3)" strokeDasharray="3 3" />
-      <path className="ln" d={`M${t0 + 128},${axisY + 24} H${t0 + 210}`} stroke="var(--ember)" strokeWidth={1.75} markerStart={`url(#${id}-e)`} markerEnd={`url(#${id}-e)`} />
-      <T x={t0 + 169} y={axisY + 40} anchor="middle" size={9.5} weight={600} fill="var(--ember-lift)">
-        fewer round trips
-      </T>
-
-      <T x={mx} y={16} size={10} weight={600} fill="var(--fg)">
-        TEST MATRIX
-      </T>
-      <T x={mx} y={30} size={8.5} fill="var(--fg-3)">
-        chunking × sharing × size
-      </T>
-      <g className="cells">
-        {Array.from({ length: rows * cols }, (_, i) => {
-          const r = Math.floor(i / cols)
-          const c = i % cols
-          const chosen = r === 2 && c === 3
-          const risky = (r * 7 + c * 3) % 5 === 0
-          const x = mx + c * (cell + 6)
-          const y = my + r * (cell + 6)
-          return (
-            <rect
-              key={i}
-              x={x}
-              y={y}
-              width={cell}
-              height={cell}
-              rx={5}
-              fill={chosen ? "var(--ember)" : risky ? "transparent" : "var(--s3)"}
-              stroke={chosen ? "var(--ember)" : risky ? "var(--fg-3)" : "var(--ov-md)"}
-              strokeDasharray={risky ? "3 3" : undefined}
-              style={{ "--d": i, transformOrigin: `${x + cell / 2}px ${y + cell / 2}px` } as CSSProperties}
-            />
-          )
-        })}
-      </g>
-      <g transform={`translate(${mx} ${my + rows * (cell + 6) + 10})`}>
-        <rect width={10} height={10} rx={2.5} fill="var(--s3)" stroke="var(--ov-md)" />
-        <T x={16} y={9} size={8.5}>
-          measured in Playwright
-        </T>
-        <rect y={16} width={10} height={10} rx={2.5} fill="none" stroke="var(--fg-3)" strokeDasharray="3 3" />
-        <T x={16} y={25} size={8.5}>
-          fast, but riskier
-        </T>
-        <rect y={32} width={10} height={10} rx={2.5} fill="var(--ember)" />
-        <T x={16} y={41} size={8.5} fill="var(--fg)">
-          shipped: safe for 300+ tenants
-        </T>
-      </g>
+    <Frame viewBox="0 0 566 160" label="Loading the entire shared library added latency. Tree shaking and grouping code into chunks restored baseline latency.">
+      <Markers id="fed" />
+      <Box x={3} y={6} w={155} h={60} title="Shared library" sub="One copy for all tenants" />
+      <Arrow id="fed" d="M158,36 H194" />
+      <Box x={196} y={6} w={174} h={60} title="Full download" sub="Includes unused code" />
+      <Arrow id="fed" d="M370,36 H406" />
+      <Box x={408} y={6} w={155} h={60} title="Slower page load" sub="Above baseline" />
+      <Box x={3} y={94} w={155} h={60} title="Tree shaking" sub="Remove unused code" />
+      <Arrow id="fed" d="M158,124 H194" ember />
+      <Box x={196} y={94} w={174} h={60} title="Grouped chunks" sub="Load the parts in use" />
+      <Arrow id="fed" d="M370,124 H406" ember />
+      <Box x={408} y={94} w={155} h={60} title="Baseline restored" sub="Original load time" tone="ember" />
     </Frame>
   )
 }

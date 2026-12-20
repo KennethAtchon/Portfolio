@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#cceaff"/><stop offset="1" stop-color="#fff9e9"/></linearGradient>
+  <g id="brick" stroke="#17243e" stroke-width="3" stroke-linejoin="round">
+   <path fill="currentColor" d="M0 0l48-24 48 24v32L48 56 0 32Z"/>
+   <path fill="#fff" fill-opacity=".24" d="M0 0l48-24 48 24-48 24Z"/>
+   <path fill="#000" fill-opacity=".15" d="M48 24l48-24v32L48 56Z"/>
+   <g fill="currentColor" stroke-width="2">
+    <ellipse cx="24" cy="-5" rx="10" ry="6"/><ellipse cx="48" cy="-17" rx="10" ry="6"/>
+    <ellipse cx="48" cy="7" rx="10" ry="6"/><ellipse cx="72" cy="-5" rx="10" ry="6"/>
+   </g>
+  </g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h640v400H0z"/>
+ <g fill="#45628b" opacity=".17"><ellipse cx="148" cy="284" rx="110" ry="37"/><ellipse cx="456" cy="208" rx="78" ry="25"/><ellipse cx="497" cy="315" rx="78" ry="25"/></g>
+ <g color="#ffb900"><use href="#brick" x="99" y="187"/><use href="#brick" x="147" y="211"/><use href="#brick" x="51" y="211"/><use href="#brick" x="99" y="235"/></g>
+ <g color="#1172df"><use href="#brick" x="99" y="155"/><use href="#brick" x="147" y="179"/><use href="#brick" x="51" y="179"/><use href="#brick" x="99" y="203"/></g>
+ <g color="#ff5946"><use href="#brick" x="99" y="123"/><use href="#brick" x="147" y="147"/><use href="#brick" x="51" y="147"/><use href="#brick" x="99" y="171"/></g>
+ <path d="M264 200h50q18 0 18-18v-36q0-18 18-18h29m-65 72q18 0 18 18v37q0 18 18 18h49m-34-159 15 14-15 14m21 117 15 14-15 14" stroke="#17243e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+ <g color="#1172df"><use href="#brick" x="383" y="137"/><use href="#brick" x="431" y="161"/></g>
+ <g color="#ff5946"><use href="#brick" x="383" y="105"/><use href="#brick" x="431" y="129"/></g>
+ <g color="#ffb900"><use href="#brick" x="425" y="245"/><use href="#brick" x="473" y="269"/></g>
+</svg>
