@@ -253,7 +253,7 @@ export function MigrationFigure() {
         one codebase,
       </T>
       <T x={316} y={300} size={9.5} fill="var(--fg)">
-        half the work
+        both platforms
       </T>
     </Frame>
   )

@@ -109,11 +109,11 @@ export const work: Work[] = [
       "Migrated 100+ metrics from the native apps and removed the redundant ones along the way.",
     ],
     outcome:
-      "One codebase instead of two. Sign-in changes take about half the development time, and the login flow now matches the rest of the modernized app.",
+      "Engineers could implement a sign-in change once for both iOS and Android. We merged those changes into JavaScript releases every two weeks instead of waiting for the monthly native release.",
     metrics: [
       { value: "8", label: "screens rebuilt" },
       { value: "100+", label: "metrics migrated" },
-      { value: "½", label: "dev time per change" },
+      { value: "2 weeks", label: "between releases" },
     ],
     stack: ["React Native", "TypeScript", "Swift", "Objective-C", "Java", "Accessibility"],
     figure: "migration",
@@ -198,7 +198,7 @@ export const roles: Role[] = [
       "Built a multi-agent review workflow that ran independent checks on my changes and automatically applied fixes. Wrote debugging guides that teammates used to resolve issues in their own work.",
       "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
-      "Migrated eight Amazon A to Z sign-in screens from native iOS and Android to React Native, helping the team release updates 4x faster.",
+      "Migrated eight A to Z sign-in screens to React Native so engineers could implement each change once for iOS and Android. Updates moved from monthly native releases to JavaScript releases every two weeks.",
     ],
   },
   {
@@ -406,7 +406,7 @@ export const cards: Card[] = [
     slug: "react-native",
     category: "Amazon · Mobile",
     title: "A to Z Sign-In",
-    blurb: "Two native sign-in apps became one. Releases got 4× faster.",
+    blurb: "One sign-in codebase for iOS and Android, with releases every two weeks.",
     image: { src: "/sets/react-native.webp", alt: "Two brick phones, one showing Swift and one Java, with arrows on the floor pointing to one larger phone showing the A to Z sign-in screen and an accessibility mark" },
   },
   {

@@ -91,7 +91,7 @@ export const stops: Stop[] = [
     line: "First assignment: the front door. Hundreds of thousands of people walk through it.",
     stats: [
       { value: "8", label: "sign-in screens" },
-      { value: "4×", label: "faster releases" },
+      { value: "2 weeks", label: "between releases" },
     ],
     photo: { src: "/journey/seattle.webp", alt: "Brick-built Seattle towers and three glass spheres", caption: "Day 1, in bricks" },
     link: { label: "How sign-in was rebuilt", href: "/work/react-native" },
