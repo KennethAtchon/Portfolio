@@ -170,6 +170,7 @@ export type Role = {
   place: string
   current?: boolean
   progression?: string
+  highlight?: { title: string; body: string }
   points: string[]
 }
 
@@ -181,6 +182,10 @@ export const roles: Role[] = [
     org: "Amazon",
     place: "Seattle, WA",
     current: true,
+    highlight: {
+      title: "Why web dark mode needed a mobile check",
+      body: "I owned half of my team’s work on dark mode. I added the theme preference to the user profile service and exposed it through our existing GraphQL schema. Clients could request the new field without changing existing queries. While implementing the web interface, I noticed that mobile WebViews ran the same code. I kept the web theme setting from changing how those screens appeared in the app.",
+    },
     progression: "SDE I · Nov 2024 – Oct 2026   /   SDE II · Nov 2026 – Present",
     points: [
       "Helped launch the public version of Amazon A to Z. Designed edge routing and request filtering with CloudFront, Lambda@Edge and AWS WAF, keeping guest IDs out of cache keys so visitors could share cached content.",
@@ -190,7 +195,7 @@ export const roles: Role[] = [
       "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Migrated eight Amazon A to Z sign-in screens from native iOS and Android to React Native, helping the team release updates 4x faster.",
-      "Rolled out dark mode across 89 tenants. Designed cookie rotation in Lambda@Edge to apply theme changes without waiting for the 15-minute CloudFront cache to expire. The cache hit rate rose from 8% to 9.3%.",
+      "Co-owned the dark mode rollout across 89 tenants. Extended the user profile backend and GraphQL schema, then isolated web theme changes from mobile WebViews sharing the same code. Designed Lambda@Edge cookie rotation to bypass a 15-minute cache. The CloudFront cache hit rate rose from 8% to 9.3%.",
     ],
   },
   {

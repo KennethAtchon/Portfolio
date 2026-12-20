@@ -54,6 +54,12 @@ export function Experience() {
                   </li>
                 ))}
               </ul>
+              {r.highlight && (
+                <div className="mt-6 border-t-2 border-ink pt-5">
+                  <h4 className="font-display text-xl font-bold">{r.highlight.title}</h4>
+                  <p className="mt-2 text-pretty leading-relaxed text-ink-2">{r.highlight.body}</p>
+                </div>
+              )}
             </details>
           </li>
         ))}
