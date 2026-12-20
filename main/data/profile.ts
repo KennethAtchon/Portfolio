@@ -184,18 +184,21 @@ export const roles: Role[] = [
     current: true,
     highlight: {
       title: "Why web dark mode needed a mobile check",
-      body: "I owned half of my team’s work on dark mode. I added the theme preference to the user profile service and exposed it through our existing GraphQL schema. Clients could request the new field without changing existing queries. While implementing the web interface, I noticed that mobile WebViews ran the same code. I kept the web theme setting from changing how those screens appeared in the app.",
+      body: "I owned half of my team’s work on dark mode. I added the theme preference to the user profile service and exposed it through our existing GraphQL schema. Clients could request the new field without changing existing queries. While implementing the web interface, I noticed that mobile WebViews ran the same code. I used the app token passed by the mobile app to identify WebViews and leave their appearance unchanged when users switched themes on the web.",
     },
     progression: "SDE I · Nov 2024 – Oct 2026   /   SDE II · Nov 2026 – Present",
     points: [
       "Helped launch the public version of Amazon A to Z. Designed edge routing and request filtering with CloudFront, Lambda@Edge and AWS WAF, keeping guest IDs out of cache keys so visitors could share cached content.",
-      "Adapted one micro-frontend shell to select the right modules for public and signed-in visitors. Built both sites locally and verified each configuration in a personal development stack.",
+      "Adapted a shared micro-frontend shell to select tenant configurations using the visitor type supplied by the edge renderer, with the domain as a fallback. Built both sites locally and verified both experiences in a development stack.",
+      "Co-owned the dark mode rollout across 89 tenants. Extended the user profile service and exposed the theme preference through GraphQL so clients could request the new field without changing existing queries.",
+      "Implemented web theming and identified a compatibility risk in mobile WebViews running the same frontend code. Used the app token supplied by the mobile client to keep web theme changes from affecting in-app screens.",
+      "Designed Lambda@Edge cookie rotation so theme changes took effect without waiting for the 15-minute CloudFront cache to expire. The cache hit rate rose from 8% to 9.3%.",
       "Built a package ownership map for incident triage and integrated it into team AI tooling to identify likely sources of failures and summarize findings in incident tickets.",
       "Automated code change requests for routine tenant onboarding and module removal with AI agents. Engineers retained responsibility for code approval and ticket closure.",
+      "Built a multi-agent review workflow that ran independent checks on my changes and automatically applied fixes. Wrote debugging guides that teammates used to resolve issues in their own work.",
       "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Migrated eight Amazon A to Z sign-in screens from native iOS and Android to React Native, helping the team release updates 4x faster.",
-      "Co-owned the dark mode rollout across 89 tenants. Extended the user profile backend and GraphQL schema, then isolated web theme changes from mobile WebViews sharing the same code. Designed Lambda@Edge cookie rotation to bypass a 15-minute cache. The CloudFront cache hit rate rose from 8% to 9.3%.",
     ],
   },
   {
@@ -204,10 +207,7 @@ export const roles: Role[] = [
     title: "Software Engineer Intern",
     org: "Prognostic Optimization Group",
     place: "Remote",
-    points: [
-      "Built a responsive marketing site from Figma designs in React and Tailwind CSS, increasing mobile traffic.",
-      "Designed the PostgreSQL schema and SQLAlchemy data layer for a Flask backend; added JWT auth.",
-    ],
+    points: ["Built a React site and designed the PostgreSQL data layer for a Flask backend."],
   },
   {
     start: "Jun 2023",
@@ -215,7 +215,7 @@ export const roles: Role[] = [
     title: "Software Developer – AI Trainer",
     org: "DataAnnotation",
     place: "Remote · contract",
-    points: ["Evaluated and refined LLM-generated backend and data-visualization code for correctness and quality."],
+    points: ["Reviewed AI-generated backend and visualization code for correctness."],
   },
   {
     start: "May 2023",
