@@ -10,8 +10,8 @@ export const person = {
   first: "Kenneth",
   last: "Atchon",
   initials: "KA",
-  role: "Software Engineer",
-  title: "Software Development Engineer",
+  role: "Software Development Engineer II",
+  title: "Software Development Engineer II",
   company: "Amazon",
   location: "Seattle, WA",
   timeZone: "America/Los_Angeles",
@@ -38,53 +38,45 @@ export type Work = {
   outcome: string
   metrics: { value: string; label: string }[]
   stack: string[]
-  figure: "edge" | "sessions" | "federation" | "migration" | "two-person" | "locales"
+  figure: "edge" | null | "federation" | "migration" | "two-person" | "locales"
   caption: string
 }
 
 export const work: Work[] = [
   {
     id: "platform",
-    title: "Helped build a multi-tenant platform from the ground up",
-    short: "Edge architecture, WAF security and code-reviewed tenant onboarding for a new customer-facing product.",
-    context:
-      "A new user-facing product needed a platform that many tenants could build on without standing up their own infrastructure. It had to be fast for users everywhere, secure by default, and simple to join.",
+    title: "One frontend for public and signed-in A to Z",
+    short: "I helped launch the public site while keeping the existing signed-in experience working.",
+    context: "Amazon A to Z needed to serve visitors before they signed in. Both sites used the same frontend shell, but each had its own set of modules. The challenge was deciding which ones to load without maintaining two frontends.",
     did: [
-      "Helped shape the architecture: Amazon CloudFront serves every request at the edge, Lambda@Edge runs request logic close to the user, and a reverse proxy routes to separately deployed frontend and backend services.",
-      "Made tenant onboarding a code change. Each tenant arrives through reviewed configuration, so every onboarding is versioned, tested and easy to roll back.",
-      "Chose the AWS WAF rule set and launched it in count mode, which logs what each rule would have blocked on real traffic. That let us tune out false positives before any rule could block a real user.",
-      "Built the redirect flow that sends already-signed-in users straight to where they belong.",
+      "I designed how requests would reach the public site through Lambda@Edge and a reverse proxy. I planned to run AWS WAF rules in count mode first so we could see which requests they would flag without blocking visitors.",
+      "I created new packages and adapted shared ones. Our frontend selected the right configuration using the visitor type supplied by the server. If that value was missing, it used the domain.",
+      "Every guest saw the same content. Adding a guest ID to the cache key would have forced us to cache identical pages separately. We kept the ID in browser storage so guests could share cached responses.",
+      "I built both sites locally with all their packages and deployed the changes to my development stack. I checked that each domain served the expected experience.",
     ],
-    outcome:
-      "A shared platform that tenants join through a code review instead of new infrastructure, served from the edge and protected by WAF rules proven against live traffic.",
+    outcome: "Public A to Z launched. Visitors can explore jobs, learning and life at Amazon without signing in, while employees continue to use the same frontend for their signed-in experience.",
     metrics: [
-      { value: "0→1", label: "built from scratch" },
-      { value: "Edge", label: "CloudFront + Lambda@Edge" },
+      { value: "2", label: "experiences" },
+      { value: "1", label: "shared frontend" },
     ],
-    stack: ["AWS CloudFront", "Lambda@Edge", "AWS WAF", "Reverse proxy", "Multi-tenancy"],
+    stack: ["CloudFront", "Lambda@Edge", "AWS WAF", "Reverse proxy"],
     figure: "edge",
-    caption: "Requests pass WAF and the edge before a reverse proxy splits them between frontend and backend. Tenants are added in code.",
+    caption: "Edge routing directs requests to the frontend and backend. The shared frontend selects the modules for each experience.",
   },
   {
     id: "sessions",
-    title: "Kept users signed in across sites without leaning on third-party cookies",
-    short: "A client path and a backend path that together carry a session from one domain to another.",
-    context:
-      "Users signed in on one of our sites needed to arrive signed in on a second site on a different domain. The classic fix, a shared third-party cookie, is blocked by default in Safari and Firefox and is unreliable everywhere else.",
+    title: "Could a sign-in redirect work across two domains?",
+    short: "A design study on the limits of third-party cookies.",
+    context: "We wanted to direct signed-in users to the right site without an extra prompt. The two sites used different domains, so one could not simply read the other’s cookies.",
     did: [
-      "Researched third-party cookies to the bottom: SameSite rules, browser tracking protections, storage partitioning, and years-old write-ups of workarounds that browsers later broke.",
-      "Client path: the page opens an iframe on the second site’s domain, which sets that site’s cookie, then redirects the user.",
-      "Backend path: when the user presses a button to continue, we link their account ID on the first site to their ID on the second, then make an async call the moment they land so the two sessions are tied together.",
+      "I investigated whether an embedded page from the second domain could set a cookie to guide a later redirect.",
+      "I compared browser privacy restrictions and reviewed the design with senior frontend and security engineers.",
     ],
-    outcome:
-      "Users cross between the sites already signed in. The client path covers browsers that allow it, and the backend path doesn’t depend on cookies at all, so neither one is a single point of failure.",
-    metrics: [
-      { value: "2→1", label: "sites, one session" },
-      { value: "2", label: "independent paths" },
-    ],
-    stack: ["Cookies & SameSite", "iframes", "Redirects", "Account linking", "Async APIs"],
-    figure: "sessions",
-    caption: "Top: the client sets the second site’s cookie in an iframe. Bottom: the backend ties the two accounts and sessions together.",
+    outcome: "A cookie-based redirect could only work for some visitors. The design review clarified where browser restrictions would prevent a seamless handoff.",
+    metrics: [{ value: "2", label: "domains studied" }],
+    stack: ["Cookies", "SameSite", "iframes", "Redirects"],
+    figure: null,
+    caption: "",
   },
   {
     id: "federation",
@@ -182,6 +174,7 @@ export type Role = {
   org: string
   place: string
   current?: boolean
+  progression?: string
   points: string[]
 }
 
@@ -189,19 +182,20 @@ export const roles: Role[] = [
   {
     start: "Nov 2024",
     end: "Present",
-    title: "Software Development Engineer",
+    title: "Software Development Engineer II",
     org: "Amazon",
     place: "Seattle, WA",
     current: true,
+    progression: "SDE I · Nov 2024 – Oct 2026   /   SDE II · Nov 2026 – Present",
     points: [
-      "Leading low-level design of a new external-facing web platform, built from scratch on CloudFront, Lambda@Edge, AWS WAF and a reverse proxy, for a 40x traffic scale-out; chose the WAF rules and ran them in count mode to tune on live traffic, and made tenant onboarding a code-reviewed change.",
-      "Kept users signed in across domains without third-party cookies: paired a client-side iframe cookie handoff and redirect with backend account-ID linking and an async session tie on landing, after a deep study of SameSite and storage partitioning.",
-      "Cut page-load latency on a 300+ tenant webpack Module Federation micro-frontend platform by consolidating chunks to remove extra requests; mapped share-key resolution and benchmarked every configuration in Playwright, shipping only options proven safe.",
+      "Helped launch the public version of Amazon A to Z. Designed edge routing and request filtering with CloudFront, Lambda@Edge and AWS WAF, keeping guest IDs out of cache keys so visitors could share cached content.",
+      "Adapted one micro-frontend shell to select the right modules for public and signed-in visitors. Built both sites locally and verified each configuration in a personal development stack.",
+      "Built a package ownership map for incident triage and integrated it into team AI tooling to identify likely sources of failures and summarize findings in incident tickets.",
+      "Automated code change requests for routine tenant onboarding and module removal with AI agents. Engineers retained responsibility for code approval and ticket closure.",
+      "Resolved hundreds of tenant issues on call, tuned alarms, unblocked deployments and submitted fixes for recurring test failures.",
+      "Reduced page load times across 300+ tenants by consolidating webpack Module Federation chunks and benchmarking configurations with Playwright.",
+      "Migrated eight Amazon A to Z sign-in screens from native iOS and Android to React Native, helping the team release updates 4x faster.",
       "Drove dark-mode theming across 89 tenants; designed a Lambda@Edge cookie rotation that cut theme propagation from 15 minutes to seconds and raised CloudFront cache hits from 8% to 9.3%; root-caused a cross-tenant CSS bleed in a legacy Ruby asset gem.",
-      "Migrated Amazon A to Z employee sign-in (hundreds of thousands of users) from native iOS/Android to React Native; owned 8 accessible auth screens and a typed wrapper for 100+ metrics; 4x faster releases.",
-      "Architected a two-person review (2PR) authorization workflow as an isolated package, choosing polling over push and WebSockets; closed the security finding that blocked rollout to the US and 12 EU countries.",
-      "Delivered identity internationalization for a 59-country expansion: email templates in 27 languages (108 files), per-country feature gates and SES delivery proofs, with zero launch incidents.",
-      "Primary on-call for SEV-2 incidents; authored 211 code reviews across 46 packages, reviewed 465+ from 30+ engineers, ran 18 production deployments, and led Secrets Manager remediation for 25+ tenants.",
     ],
   },
   {
@@ -381,8 +375,8 @@ export const cards: Card[] = [
   {
     slug: "platform",
     category: "Amazon · Platform",
-    title: "Edge Platform",
-    blurb: "Built from zero at the edge. New tenants join with a code review.",
+    title: "Public A to Z",
+    blurb: "How one frontend serves guests and signed-in employees.",
     image: { src: "/sets/platform.webp", alt: "A brick gatehouse: cars queue at a WAF gate under a CloudFront cloud, with frontend and backend buildings behind and a new tenant's house going up by crane" },
   },
   {
@@ -397,8 +391,8 @@ export const cards: Card[] = [
   {
     slug: "sessions",
     category: "Amazon · Auth",
-    title: "Cross-Site Sessions",
-    blurb: "Signed in here, still signed in there. No third-party cookies.",
+    title: "Cross-Domain Redirects",
+    blurb: "Why a cookie alone couldn’t reliably guide users across sites.",
     image: { src: "/sets/sessions.webp", alt: "Two brick islands, Site A and Site B: a minifigure carries a cookie across a bridge through an iframe arch while a cable car overhead links the two accounts" },
   },
   {

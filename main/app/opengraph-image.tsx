@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 import { person } from "@/data/profile"
 
-export const alt = "Kenneth Atchon, software engineer at Amazon. Built brick by brick: a journey from Chicago to the Space Needle."
+export const alt = "Kenneth Atchon, SDE II at Amazon. Built brick by brick: a journey from Chicago to the Space Needle."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -14,7 +14,7 @@ export default function OpengraphImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#ffcd03", padding: "54px 64px", color: ink }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 30, fontWeight: 700 }}>
           <div style={{ display: "flex", width: 22, height: 22, borderRadius: 99, background: "#00852b", border: `4px solid ${ink}` }} />
-          {person.name} · Software Engineer at Amazon
+          {person.name} · SDE II at Amazon
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 46, fontSize: 132, fontWeight: 800, lineHeight: 1, letterSpacing: -6 }}>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 28 }}>

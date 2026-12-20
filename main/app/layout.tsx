@@ -9,7 +9,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" })
 
 const description =
-  "Kenneth Atchon is a software engineer at Amazon in Seattle. Scroll a brick-built journey from Chicago to the Space Needle: sign-in, sessions, edge platforms on CloudFront and Lambda@Edge, Module Federation performance and React Native."
+  "Kenneth Atchon is a Software Development Engineer II at Amazon in Seattle. Scroll a brick-built journey from Chicago to the Space Needle: sign-in, sessions, edge platforms on CloudFront and Lambda@Edge, Module Federation performance and React Native."
 
 export const metadata: Metadata = {
   metadataBase: new URL(person.site),
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   authors: [{ name: person.name, url: person.site }],
   creator: person.name,
   openGraph: {
-    title: "Kenneth Atchon · Software Engineer",
+    title: "Kenneth Atchon · SDE II at Amazon",
     description,
     url: person.site,
     siteName: "Kenneth Atchon",
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kenneth Atchon · Software Engineer",
+    title: "Kenneth Atchon · SDE II at Amazon",
     description,
   },
 }

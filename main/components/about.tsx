@@ -33,6 +33,7 @@ export function Experience() {
               </div>
               <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                 <h3 className="text-[clamp(1.5rem,2.4vw,28px)] font-extrabold leading-[1.05] tracking-[-0.02em]">{r.title}</h3>
+                {r.progression && <p className="mt-2 text-sm text-ink-2">{r.progression}</p>}
                 <p className="mt-1 text-[16.5px] font-semibold text-ink-2">
                   {r.org} · <span className="font-normal">{r.place}</span>
                   {r.current && <span className="label ml-3 inline-block rounded-md border-2 border-ink bg-green px-2 py-1 align-middle font-bold text-white">Building now</span>}

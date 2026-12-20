@@ -55,7 +55,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
   const next = cards[(index + 1) % cards.length]
   const amazon = work.find((w) => w.id === slug)
   const project = featuredProjects.find((p) => p.slug === slug)
-  const Figure = amazon ? figures[amazon.figure] : null
+  const Figure = amazon?.figure ? figures[amazon.figure] : null
   const badge = card.badge ?? amazon?.metrics[0]
   const stack = amazon?.stack ?? project?.stack ?? []
 
@@ -143,7 +143,7 @@ export default async function WorkPage({ params }: { params: Promise<Params> }) 
                   </figure>
                 </Section>
               )}
-              <Section label="Finished model" title="What changed">
+              <Section label={slug === "sessions" ? "Design review" : "Finished model"} title={slug === "sessions" ? "What we learned" : "What changed"}>
                 <p className="text-pretty text-[clamp(1.25rem,1.8vw,1.5rem)] font-medium leading-[1.5]">{amazon.outcome}</p>
                 <div className="mt-10 flex flex-wrap gap-5">
                   {amazon.metrics.map((m, i) => (

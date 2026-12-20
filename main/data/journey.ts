@@ -27,7 +27,7 @@ export type Stop = {
 }
 
 export const hero = {
-  kicker: "Software engineer at Amazon · Seattle",
+  kicker: "SDE II at Amazon · Seattle",
   title: ["Built", "brick", "by brick."],
   line: "Chicago to the Space Needle on a yellow brick road. Scroll to build it.",
   cta: "Start the build",
@@ -102,14 +102,13 @@ export const stops: Stop[] = [
     step: 6,
     place: "Brazil · Amazon",
     title: "The brick factory.",
-    line: "Amazon’s build system. Nothing ships until it says so.",
+    line: "I built both A to Z sites locally to check that one frontend could serve guests and employees.",
     stats: [
-      { value: "211", label: "code reviews" },
-      { value: "46", label: "packages" },
-      { value: "300+", label: "tenants sped up" },
+      { value: "2", label: "domains" },
+      { value: "1", label: "shared frontend" },
     ],
     photo: { src: "/journey/brazil.webp", alt: "A brick factory stamping bricks on a conveyor, labelled Brazil", caption: "Brazil, artist’s impression" },
-    link: { label: "The 300+ tenant speed-up", href: "/work/federation" },
+    link: { label: "How the shared frontend works", href: "/work/platform" },
     card: "left",
   },
   {
@@ -117,14 +116,12 @@ export const stops: Stop[] = [
     step: 7,
     place: "Apollo · Amazon",
     title: "Liftoff.",
-    line: "Amazon’s deploy system. Three, two, one… keep scrolling.",
+    line: "On call, I helped teams get releases moving again by clearing pipeline blockers and fixing recurring test failures.",
     stats: [
-      { value: "18", label: "prod deploys" },
-      { value: "59", label: "countries" },
-      { value: "0", label: "launch incidents" },
+      { value: "18", label: "production deployments" },
     ],
     photo: { src: "/journey/apollo.webp", alt: "A brick rocket on its launch pad next to a red lattice tower, labelled Apollo", caption: "Apollo, artist’s impression" },
-    link: { label: "The edge platform", href: "/work/platform" },
+    link: { label: "My on-call work", href: "/#instructions" },
     card: "right",
   },
   {
