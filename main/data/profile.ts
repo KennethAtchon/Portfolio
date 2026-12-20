@@ -190,7 +190,7 @@ export const roles: Role[] = [
       "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Migrated eight Amazon A to Z sign-in screens from native iOS and Android to React Native, helping the team release updates 4x faster.",
-      "Drove dark-mode theming across 89 tenants; designed a Lambda@Edge cookie rotation that cut theme propagation from 15 minutes to seconds and raised CloudFront cache hits from 8% to 9.3%; root-caused a cross-tenant CSS bleed in a legacy Ruby asset gem.",
+      "Helped fix stale dark mode settings by bypassing the CloudFront cache when users switched themes so changes took effect without waiting for the 15-minute cache entry to expire.",
     ],
   },
   {
