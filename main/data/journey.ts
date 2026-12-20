@@ -29,7 +29,7 @@ export type Stop = {
 export const hero = {
   kicker: "Software engineer at Amazon · Seattle",
   title: ["Built", "brick", "by brick."],
-  line: "Chicago to the Space Needle, one brick at a time. Scroll to build it.",
+  line: "Chicago to the Space Needle on a yellow brick road. Scroll to build it.",
   cta: "Start the build",
 }
 
@@ -41,7 +41,7 @@ export const stops: Stop[] = [
     title: "The baseplate.",
     line: "Every build starts somewhere. Mine came with a beanie.",
     stats: [],
-    photo: { src: "/journey/chicago.webp", alt: "Brick-built Chicago: Willis Tower, the Bean and the L", caption: "Chicago, in bricks" },
+    photo: { src: "/journey/chicago.webp", alt: "Brick-built Chicago from the lake: Willis Tower, the Aon Center, the Hancock and Navy Pier with its Ferris wheel", caption: "Chicago, in bricks" },
     card: "right",
   },
   {

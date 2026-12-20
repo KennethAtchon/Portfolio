@@ -1,7 +1,7 @@
 import * as THREE from "three"
 import { brickMesh, buildGrid, plastic } from "../bricks/build"
 import { Grid } from "../bricks/grid"
-import { Minifig, type MinifigOptions } from "../bricks/minifig"
+import { kenFig, Minifig, type MinifigOptions } from "../bricks/minifig"
 import type { ColorName } from "../bricks/palette"
 import { rng, roundTree, tower } from "../world/kit"
 import { add, baseplate, clockFace, sign } from "../world/landmarks"
@@ -50,7 +50,7 @@ function cast<T extends THREE.Mesh>(m: T) {
   return m
 }
 
-const KEN: MinifigOptions = { torso: "darkBlue", legs: "sandBlue", print: "</>" }
+const KEN: MinifigOptions = kenFig()
 
 function fig(group: THREE.Group, opts: MinifigOptions & { wave?: boolean; walk?: boolean }, x: number, z: number, ry = 0, y = P) {
   const f = new Minifig(opts)

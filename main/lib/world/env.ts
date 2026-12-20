@@ -90,17 +90,11 @@ export function createSky() {
   return { mesh, uniforms }
 }
 
-export function createGround(tex: THREE.Texture) {
-  const size = 4000
+/** The ground's plastic, with one stud per world unit for geometry whose UVs are in world units. */
+export function groundMaterial(tex: THREE.Texture) {
   const t = tex.clone()
-  t.repeat.set(size, size)
   t.needsUpdate = true
-  const geo = new THREE.PlaneGeometry(size, size)
-  geo.rotateX(-Math.PI / 2)
-  const mat = new THREE.MeshStandardMaterial({ color: 0x3f8c48, map: t, roughness: 0.55, envMapIntensity: 0.3 })
-  const mesh = new THREE.Mesh(geo, mat)
-  mesh.receiveShadow = true
-  return mesh
+  return new THREE.MeshStandardMaterial({ color: 0x3f8c48, map: t, roughness: 0.55, envMapIntensity: 0.3 })
 }
 
 /** Flat water made of transparent tiles, with a slow ripple in the shader. */

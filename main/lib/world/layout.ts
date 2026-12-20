@@ -16,7 +16,8 @@ export const dwell = (t: number) => smoother(clamp01((t - 0.16) / 0.68))
 export const NEEDLE: V3 = [0, 0, -960]
 
 export const PLACES = {
-  chicago: { at: [-42, 0, 0] as V3, yaw: 0.22 },
+  // Chicago is built in world coordinates round the origin; Kenneth stands on Michigan Avenue just north of the river.
+  chicago: { at: [0, 0, 0] as V3, yaw: 0 },
   laneTech: { at: [42, 0, -125] as V3, yaw: -0.24 },
   crownPoint: { at: [-42, 0, -250] as V3, yaw: 0.24 },
   pnw: { at: [42, 0, -375] as V3, yaw: -0.24 },
@@ -117,10 +118,12 @@ function beside([x, , z]: V3, opts: { back?: number; height?: number; aim?: numb
 }
 
 export const STOPS: Stop[] = [
-  // 0 · Hero: the whole road, Needle on the horizon.
-  { cam: [96, 150, 185], target: [-8, 0, -300], atmo: DAWN, gear: "none", ken: kenAt(cz + 13), card: "left", next: "walk" },
-  // 1 · Chicago
-  { ...beside(PLACES.chicago.at, { height: 34, look: 16, aim: 14, back: 92 }), atmo: MORNING, gear: "beanie", ken: kenAt(cz + 13), next: "walk" },
+  // 0 · Hero: from south of Chicago, the skyline with Navy Pier and the lake beside it, and the yellow
+  // brick road running out of the city to the Needle on the horizon.
+  { cam: [40, 205, 390], target: [-48, 0, -300], atmo: DAWN, gear: "none", ken: kenAt(cz + 28), card: "left", next: "walk" },
+  // 1 · Chicago: up Michigan Avenue from Millennium Park. Kenneth on the bridge over the river, the Wrigley
+  // Building and Tribune Tower either side, the Magnificent Mile and the yellow brick road beyond.
+  { cam: [8, 48, 96], target: [-4, 6, 8], card: "right", atmo: MORNING, gear: "beanie", ken: kenAt(cz + 28), next: "walk" },
   // 2 · Lane Tech
   { ...beside(PLACES.laneTech.at), atmo: MORNING, gear: "backpack", ken: kenAt(lz + 13, 7.5), next: "walk" },
   // 3 · Crown Point
@@ -141,7 +144,11 @@ export const STOPS: Stop[] = [
 ]
 
 /** Extra camera waypoints inside a transition, keyed by the stop they leave from. */
-export const VIA: Record<number, { cam: V3; target: V3 }> = {
-  4: { cam: [6, 100, -470], target: [-12, 50, -600] },
+export const VIA: Record<number, { cam: V3; target: V3 }[]> = {
+  // Down over the lake and Grant Park, past Navy Pier, clear of the towers.
+  0: [{ cam: [62, 92, 160], target: [-8, 8, 30] }],
+  // North up the Magnificent Mile, between the towers.
+  1: [{ cam: [-3, 40, 16], target: [0, 12, -56] }],
+  4: [{ cam: [6, 100, -470], target: [-12, 50, -600] }],
 
 }

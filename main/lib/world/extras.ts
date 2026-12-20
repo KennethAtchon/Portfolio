@@ -6,22 +6,25 @@ import { PALETTE, type ColorName } from "../bricks/palette"
 import { rng, roundTree, tower } from "./kit"
 import type { Frame, Piece } from "./landmarks"
 import { ELEVATOR, NEEDLE, PLACES, roadX } from "./layout"
+import { inCity } from "./chicago"
+import { WATER_Y } from "./water"
+import { nearOverpass, streetDist } from "./street"
 
 // Everything between the landmarks: traffic, streetlights, flower beds, sailboats, farms and small towns.
 
 /** Where farms and towns sit, so trees can keep out of them. */
 export const FARMS: [number, number, number][] = [
-  [-120, -95, 1],
+  [-150, -232, 1],
   [120, -215, 2],
   [-118, -330, 3],
-  [150, -40, 4],
+  [178, -175, 4],
 ]
 export const TOWNS: [number, number][] = [
-  [-80, 40],
-  [88, -85],
+  [-225, 70],
+  [110, -165],
   [-82, -160],
-  [-70, -300],
-  [90, -320],
+  [-140, -290],
+  [140, -300],
   [-78, -540],
   [84, -640],
   [80, -830],
@@ -93,7 +96,7 @@ export function traffic(count = 26): Piece {
 export function streetlights(): Piece {
   const group = new THREE.Group()
   const spots: [number, number][] = []
-  for (let z = Z_START - 10; z > Z_END + 10; z -= 26) for (const s of [-1, 1]) spots.push([roadX(z) + s * 5.6, z])
+  for (let z = Z_START - 10; z > Z_END + 10; z -= 26) for (const s of [-1, 1]) if (!nearOverpass(z, 20)) spots.push([roadX(z) + s * 5.6, z])
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 6).translate(0, 3.1, 0), plastic("darkGray"), spots.length)
   const head = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.35, 0.9).translate(0, 6.3, 0), brickMaterials().light, spots.length)
   const m = new THREE.Matrix4()
@@ -116,10 +119,11 @@ export function flowers(): Piece {
   const pts: [number, number, ColorName][] = []
   const bed = (cx: number, cz: number, n: number, spread: number) => {
     const col = cols[Math.floor(r() * cols.length)]
+    if (streetDist(cx, cz) < 8) return
     for (let i = 0; i < n; i++) pts.push([Math.round(cx + (r() - 0.5) * spread) + 0.5, Math.round(cz + (r() - 0.5) * spread * 0.6) + 0.5, r() < 0.8 ? col : cols[Math.floor(r() * cols.length)]])
   }
-  for (let z = Z_START - 4; z > Z_END + 20; z -= 9) for (const s of [-1, 1]) if (r() < 0.55) bed(roadX(z) + s * (7.5 + r() * 3), z, 5 + Math.floor(r() * 6), 4)
-  for (const { at } of Object.values(PLACES)) for (let k = 0; k < 6; k++) bed(at[0] + (r() - 0.5) * 70, at[2] + 30 + r() * 8, 8, 6)
+  for (let z = Z_START - 4; z > Z_END + 20; z -= 9) for (const s of [-1, 1]) if (r() < 0.55 && !inCity(roadX(z), z)) bed(roadX(z) + s * (7.5 + r() * 3), z, 5 + Math.floor(r() * 6), 4)
+  for (const { at } of Object.values(PLACES).filter((p) => p !== PLACES.chicago)) for (let k = 0; k < 6; k++) bed(at[0] + (r() - 0.5) * 70, at[2] + 30 + r() * 8, 8, 6)
   const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.4, 0.4, 0.4, 10), brickMaterials().solid, pts.length)
   const m = new THREE.Matrix4()
   const c = new THREE.Color()
@@ -160,19 +164,23 @@ function boat(seed: number) {
 /** Sailboats on Lake Michigan and Elliott Bay, bobbing. */
 export function boats(): Piece {
   const group = new THREE.Group()
-  const spots: [number, number, number][] = [
-    [95, 40, 0.4],
-    [140, -10, 2.2],
-    [180, 90, 1.1],
-    [120, 150, 4],
+  // Lake Michigan's water sits below street level; Elliott Bay's lies on the ground.
+  const lake = WATER_Y + 0.1
+  const spots: [number, number, number, number?][] = [
+    [125, 40, 0.4, lake],
+    [175, -40, 2.2, lake],
+    [180, 90, 1.1, lake],
+    [140, 150, 4, lake],
+    [230, -10, 3, lake],
     [-120, -700, 0.8],
     [-160, -820, 2.6],
     [-140, -980, 5],
     [-230, -760, 1.6],
   ]
-  const list = spots.map(([x, z, yaw], i) => {
+  const list = spots.map(([x, z, yaw, y = 0.2], i) => {
     const b = boat(i + 3)
-    b.position.set(x, 0.2, z)
+    b.position.set(x, y, z)
+    b.userData.y = y
     b.rotation.y = yaw
     group.add(b)
     return b
@@ -182,7 +190,7 @@ export function boats(): Piece {
     update: ({ t, motion }: Frame) => {
       if (!motion) return
       list.forEach((b, i) => {
-        b.position.y = 0.2 + Math.sin(t * 1.3 + i) * 0.15
+        b.position.y = b.userData.y + Math.sin(t * 1.3 + i) * 0.15
         b.rotation.z = Math.sin(t * 0.9 + i * 2) * 0.05
       })
     },

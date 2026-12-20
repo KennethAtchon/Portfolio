@@ -94,30 +94,36 @@ export function mountain(g: Grid, cx: number, cz: number, r0: number, h: number,
   }
 }
 
-/** Rasterise a polyline into road tiles, with a dashed yellow centre line. */
-export function road(g: Grid, pts: [number, number][], width = 7) {
+/**
+ * Rasterise a polyline into a yellow brick road: 1×2 tiles in running bond, two shades of yellow so the
+ * bricks read, the odd orange one, and a darker kerb along both edges.
+ */
+export function yellowBrickRoad(g: Grid, pts: [number, number][], width = 8) {
   const half = width / 2
-  let dist = 0
+  const r = rng(1939)
+  const seen = new Set<string>()
   for (let s = 0; s < pts.length - 1; s++) {
     const [ax, az] = pts[s]
     const [bx, bz] = pts[s + 1]
-    const len = Math.hypot(bx - ax, bz - az)
-    const steps = Math.ceil(len * 3)
+    const steps = Math.ceil(Math.hypot(bx - ax, bz - az) * 2)
     for (let i = 0; i <= steps; i++) {
       const t = i / steps
       const x = ax + (bx - ax) * t
       const z = az + (bz - az) * t
-      for (let dx = -Math.ceil(half); dx <= Math.ceil(half); dx++)
-        for (let dz = -Math.ceil(half); dz <= Math.ceil(half); dz++) {
-          if (dx * dx + dz * dz > half * half) continue
-          const cx = Math.floor(x + dx)
-          const cz = Math.floor(z + dz)
-          if (g.get(cx, 0, cz) !== "yellow") g.set(cx, 0, cz, "darkGray", true)
-        }
-      const d = dist + len * t
-      if (Math.floor(d / 3) % 2 === 0) g.set(Math.floor(x), 0, Math.floor(z), "yellow", true)
+      for (let cx = Math.floor(x - half - 1); cx <= Math.ceil(x + half + 1); cx++) {
+        const cz = Math.floor(z)
+        const d = Math.abs(cx + 0.5 - x)
+        if (d > half) continue
+        const k = `${cx},${cz}`
+        if (seen.has(k)) continue
+        seen.add(k)
+        const brick = Math.floor((cx + (cz & 1)) / 2)
+        let c: ColorName = (brick + cz) % 2 ? "yellow" : "lightOrange"
+        if (r() < 0.05) c = "orange"
+        if (d > half - 1) c = "gold"
+        g.set(cx, 0, cz, c, true)
+      }
     }
-    dist += len
   }
 }
 

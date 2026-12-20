@@ -4,13 +4,17 @@ import type { EffectComposer } from "three/examples/jsm/postprocessing/EffectCom
 import type { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js"
 import type { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
-import { brickUniforms, buildGrid, plastic, setGlossyBricks } from "../bricks/build"
+import { brickUniforms, buildChunked, buildGrid, plastic, setGlossyBricks } from "../bricks/build"
 import { Grid } from "../bricks/grid"
-import { Minifig, type Headgear } from "../bricks/minifig"
-import { createGround, createLights, createSky, createWater, lerpColor, studTexture, type Atmosphere } from "./env"
-import { cloud, mountain, pine, rng, road, roundTree } from "./kit"
-import { boats, FARMS, farms, flowers, plazaCrowd, streetlights, TOWNS, towns, traffic } from "./extras"
-import { apollo, brazil, chicago, crownPoint, laneTech, rainier, seattle, spaceNeedle, type Frame, type Piece } from "./landmarks"
+import { kenFig, Minifig, type Headgear } from "../bricks/minifig"
+import { createLights, createSky, createWater, groundMaterial, lerpColor, studTexture, type Atmosphere } from "./env"
+import { buildWaterfront, isWater } from "./water"
+import { cloud, mountain, pine, rng, roundTree, yellowBrickRoad } from "./kit"
+import { boats, FARMS, farms, flowers, plazaCrowd, streetlights, TOWNS, towns } from "./extras"
+import { street, streetDist } from "./street"
+import { apollo, brazil, crownPoint, laneTech, rainier, seattle, spaceNeedle, type Frame, type Piece } from "./landmarks"
+import { chicago, inCity } from "./chicago"
+import { inMetro, metro } from "./metro"
 import { purdueNorthwest } from "./pnw"
 import { dwell, elevatorAt, NEEDLE, PLACES, rideCamera, STOPS, VIA, roadX, type V3 } from "./layout"
 
@@ -109,9 +113,9 @@ export class World {
       this.stopIndex.push(cams.length)
       cams.push(v(s.cam))
       tgts.push(v(s.target))
-      if (VIA[i]) {
-        cams.push(v(VIA[i].cam))
-        tgts.push(v(VIA[i].target))
+      for (const via of VIA[i] ?? []) {
+        cams.push(v(via.cam))
+        tgts.push(v(via.target))
       }
     })
     this.camCurve = new THREE.CatmullRomCurve3(cams, false, "centripetal")
@@ -126,7 +130,7 @@ export class World {
   async load(onProgress: LoadProgress = () => {}) {
     const steps: [string, () => void][] = [
       ["Laying the baseplate", () => this.buildGround()],
-      ["Building Chicago", () => this.place(chicago(), PLACES.chicago.at, PLACES.chicago.yaw)],
+      ["Building Chicago", () => this.addAll(chicago(this.opts.quality === "low"))],
       ["Building Lane Tech", () => this.place(laneTech(), PLACES.laneTech.at, PLACES.laneTech.yaw)],
       ["Building Crown Point", () => this.place(crownPoint(), PLACES.crownPoint.at, PLACES.crownPoint.yaw)],
       ["Building Purdue Northwest", () => this.place(purdueNorthwest(), PLACES.pnw.at, PLACES.pnw.yaw)],
@@ -137,6 +141,7 @@ export class World {
       ["Raising the mountains", () => this.buildMountains()],
       ["Planting trees", () => this.buildTrees()],
       ["Building towns and farms", () => this.addAll([towns(), farms()])],
+      ["Building the neighbourhoods", () => this.addAll(metro(this.opts.quality === "high"))],
       ["Starting the traffic", () => this.buildLife()],
       ["Hanging the clouds", () => this.buildSky()],
     ]
@@ -250,18 +255,17 @@ export class World {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
     pmrem.dispose()
     const studs = studTexture()
-    this.scene.add(createGround(studs))
-    const lake = createWater(380, 260, studs)
-    lake.position.set(250, 0.12, 70)
+    // Lake Michigan and the Chicago River are cut into the ground; Elliott Bay lies on top of it.
+    this.scene.add(buildWaterfront(groundMaterial(studs), studs, this.opts.quality === "high"))
     const bay = createWater(460, 760, studs)
     bay.position.set(-320, 0.12, -1000)
-    this.scene.add(lake, bay)
-    // Road from Chicago to the Needle.
+    this.scene.add(bay)
+    // Kenneth's yellow brick road, from Chicago to the Needle. Cars and trucks have their own street.
     const roadGrid = new Grid("plate")
     const pts: [number, number][] = []
-    for (let z = 170; z >= -932; z -= 4) pts.push([roadX(z), z])
-    road(roadGrid, pts, 8)
-    this.scene.add(buildGrid(roadGrid, { studs: false }))
+    for (let z = 170; z >= -932; z -= 2) pts.push([roadX(z), z])
+    yellowBrickRoad(roadGrid, pts, 8)
+    this.scene.add(buildChunked(roadGrid, 80, { studs: false }))
     this.kenPos.set(...STOPS[0].ken)
     this.kenPrev.copy(this.kenPos)
   }
@@ -286,16 +290,16 @@ export class World {
   private buildTrees() {
     const chunks = new Map<string, Grid>()
     const r = rng(11)
-    const keepOut = [...Object.values(PLACES).map((p) => p.at), NEEDLE]
+    const keepOut = [...Object.values(PLACES).filter((p) => p !== PLACES.chicago).map((p) => p.at), NEEDLE]
     let planted = 0
     for (let i = 0; i < 4000 && planted < 300; i++) {
       const x = Math.round((r() - 0.5) * 520)
       const z = Math.round(150 - r() * 1150)
       if (Math.abs(x - roadX(z)) < 10) continue
+      if (inCity(x, z, 6) || inMetro(x, z) || streetDist(x, z) < 9 || isWater(x, z) || isWater(x + 3, z) || isWater(x - 3, z) || isWater(x, z + 3) || isWater(x, z - 3)) continue
       if (keepOut.some(([px, , pz]) => Math.hypot(x - px, z - pz) < 42)) continue
       if (TOWNS.some(([tx, tz]) => Math.abs(x - tx) < 24 && Math.abs(z - tz) < 20)) continue
       if (FARMS.some(([fx, fz]) => x > fx - 30 && x < fx + 40 && z > fz - 36 && z < fz + 20)) continue
-      if (x > 55 && z > -65 && z < 200) continue
       if (x < -85 && z < -615) continue
       if (PEAKS.some(([mx, mz, mr]) => Math.hypot(x - mx * 2, z - mz * 2) < mr * 2 + 4)) continue
       if (Math.abs(x + 24) < 5 && z < MONO[0] + 5 && z > MONO[1] - 5) continue
@@ -311,7 +315,7 @@ export class World {
   }
 
   private buildLife() {
-    this.addAll([traffic(), streetlights(), flowers(), boats(), plazaCrowd()])
+    this.addAll([...street(this.opts.quality === "high"), streetlights(), flowers(), boats(), plazaCrowd()])
     // Monorail from Day 1 to the Needle.
     const mono = new Grid("brick")
     for (let z = MONO[0]; z >= MONO[1]; z--) {
@@ -408,7 +412,7 @@ export class World {
   private ken(gear: Headgear) {
     let k = this.kens.get(gear)
     if (!k) {
-      k = new Minifig({ gear })
+      k = new Minifig(kenFig(gear))
       k.root.visible = false
       this.kens.set(gear, k)
       this.scene.add(k.root)

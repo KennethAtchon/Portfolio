@@ -157,6 +157,19 @@ export class Grid {
     return this
   }
 
+  /** Split into square chunks of `size` cells, so far chunks can be culled and drop their studs. */
+  chunks(size: number): Grid[] {
+    const out = new Map<string, Grid>()
+    for (const [k, v] of this.cells) {
+      const [x, , z] = unkey(k)
+      const id = `${Math.floor(x / size)},${Math.floor(z / size)}`
+      let g = out.get(id)
+      if (!g) out.set(id, (g = new Grid(this.layer === 1.2 ? "brick" : "plate")))
+      g.cells.set(k, v)
+    }
+    return [...out.values()]
+  }
+
   /** Pack the voxels into bricks, and list the studs that are not covered by the layer above. */
   bricks(): { bricks: Brick[]; studs: Stud[]; slopes: Slope[] } {
     const layers = new Map<number, number[]>()

@@ -208,6 +208,13 @@ export function buildGrid(grid: Grid, opts: BuildOptions = {}): THREE.Group {
   return group
 }
 
+/** Build a large grid in square chunks: each can be culled, and far ones drop their studs. */
+export function buildChunked(grid: Grid, size = 40, opts: BuildOptions = {}): THREE.Group {
+  const group = new THREE.Group()
+  for (const c of grid.chunks(size)) group.add(buildGrid(c, opts))
+  return group
+}
+
 /** A single brick of arbitrary size as its own mesh, for parts that move. */
 export function brickMesh(w: number, h: number, d: number, color: ColorName, studs = true): THREE.Group {
   const g = new THREE.Group()

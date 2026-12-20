@@ -2,7 +2,7 @@ import * as THREE from "three"
 import { plastic } from "../bricks/build"
 import { buildCrowd, outfit, type CrowdFig } from "../bricks/crowd"
 import { Grid } from "../bricks/grid"
-import { Minifig } from "../bricks/minifig"
+import { kenFig, Minifig } from "../bricks/minifig"
 import { rng, roundTree, tower } from "./kit"
 import { add, baseplate, clockFace, sign, type Piece } from "./landmarks"
 
@@ -189,7 +189,7 @@ export function purdueNorthwest(): Piece {
   prof.root.position.set(1.5, P, -10.6)
   prof.root.rotation.y = -0.5
   group.add(prof.root)
-  const ken = new Minifig({ torso: "darkBlue", legs: "sandBlue", print: "</>", gear: "none" })
+  const ken = new Minifig(kenFig("none", "hoodie"))
   ken.waving = true
   ken.update(0.2, 0)
   ken.root.position.set(5.5, P, -4.6)
