@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import { Arrow, SectionHead } from "@/components/brick-ui"
-import { cards, work, type Card } from "@/data/profile"
+import { cards, featuredProjects, work, type Card } from "@/data/profile"
 
 // Selected work as a shelf of set boxes. Each box opens to its case study at /work/[slug].
 
@@ -22,6 +22,7 @@ function badge(card: Card) {
 function SetBox({ card, i }: { card: Card; i: number }) {
   const c = BOX[i % BOX.length]
   const b = badge(card)
+  const stack = work.find((w) => w.id === card.slug)?.stack ?? featuredProjects.find((p) => p.slug === card.slug)?.stack ?? []
   const href = `/work/${card.slug}`
   return (
     <article className="group plate flex w-full flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1.5" style={{ "--box": c.bg } as CSSProperties}>
@@ -39,10 +40,10 @@ function SetBox({ card, i }: { card: Card; i: number }) {
           <span className="label font-bold">{card.category}</span>
         </div>
         {b && (
-          <span className="absolute -bottom-[2px] right-[6px] grid size-[74px] rotate-[8deg] place-items-center rounded-full border-[2.5px] border-ink bg-yellow p-1.5 text-center text-ink shadow-[0_3px_0_var(--ink)] transition-transform group-hover:rotate-[-4deg]">
+          <span className="absolute -bottom-[2px] right-[6px] grid size-[84px] rotate-[8deg] place-items-center rounded-full border-[2.5px] border-ink bg-yellow p-1.5 text-center text-ink shadow-[0_3px_0_var(--ink)] transition-transform group-hover:rotate-[-4deg]">
             <span>
               <span className="block font-display text-[19px] font-extrabold leading-none tracking-[-0.03em]">{b.value}</span>
-              <span className="mt-0.5 block text-[8.5px] font-bold leading-tight">{b.label}</span>
+              <span className="mt-0.5 block text-[9px] font-bold leading-tight">{b.label}</span>
             </span>
           </span>
         )}
@@ -54,8 +55,9 @@ function SetBox({ card, i }: { card: Card; i: number }) {
           </a>
         </h3>
         <p className="mt-2 flex-1 text-pretty text-[16px] leading-[1.45] text-ink-2">{card.blurb}</p>
+        <p className="mt-4 border-t border-ink/20 pt-3 text-sm font-semibold text-ink-2">{stack.slice(0, 3).join(" · ")}</p>
         <a href={href} className="mt-3 inline-flex min-h-11 items-center gap-2 self-start font-display text-[15px] font-bold text-blue">
-          Open the instructions
+          Read case study
           <Arrow className="transition-transform group-hover:translate-x-1" />
         </a>
       </div>
@@ -67,13 +69,13 @@ export function Sets() {
   return (
     <section id="sets" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pt-24 md:px-8 md:pt-32">
       <SectionHead
-        kicker="The finished sets"
+        kicker="Selected work"
         title={
           <>
-            Sets I’ve built.
+            Case studies
           </>
         }
-        aside="Selected work from Amazon and my own projects."
+        aside="Five projects at Amazon and two independent products."
       />
       {/* Phones swipe through the shelf; wider screens get a grid. */}
       <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-2 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-x-7 sm:gap-y-10 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4">
@@ -83,7 +85,7 @@ export function Sets() {
           </div>
         ))}
       </div>
-      <p className="label mt-2 text-center text-ink-3 sm:hidden">Swipe for more sets →</p>
+      <p className="label mt-2 text-center text-ink-3 sm:hidden">Swipe for more projects →</p>
     </section>
   )
 }

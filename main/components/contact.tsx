@@ -18,12 +18,12 @@ export function Contact() {
             <span className="size-2.5 rounded-full bg-green" aria-hidden />
             {person.status}
           </p>
-          <h2 className="mt-6 text-[clamp(2.8rem,6.5vw,96px)] font-extrabold leading-[0.88] tracking-[-0.045em]">
-            Next step:{" "}
+          <h2 className="mt-6 text-[clamp(2rem,7vw,76px)] font-extrabold leading-[0.88] tracking-[-0.045em]">
+            Let’s talk
             <br />
-            your team.
+            engineering.
           </h2>
-          <p className="mt-5 text-[19px] font-semibold">Web platform, auth or product engineering. Let’s build.</p>
+          <p className="mt-5 text-[19px] font-semibold">I’m an SDE II at Amazon in Seattle. I’m interested in web platforms, authentication and product engineering.</p>
           <a href={mailto} className="mt-7 block break-all font-display text-[clamp(1.35rem,2.6vw,2rem)] font-extrabold tracking-[-0.02em] underline decoration-[3px] underline-offset-[6px] hover:text-blue">
             {person.email}
           </a>

@@ -149,7 +149,6 @@ export type Role = {
   place: string
   current?: boolean
   progression?: string
-  highlight?: { title: string; body: string }
   points: string[]
 }
 
@@ -161,10 +160,6 @@ export const roles: Role[] = [
     org: "Amazon",
     place: "Seattle, WA",
     current: true,
-    highlight: {
-      title: "Why web dark mode needed a mobile check",
-      body: "I owned half of my team’s work on dark mode. I added the theme preference to the user profile service and exposed it through our existing GraphQL schema. Clients could request the new field without changing existing queries. While implementing the web interface, I noticed that mobile WebViews ran the same code. I used the app token passed by the mobile app to identify WebViews and leave their appearance unchanged when users switched themes on the web.",
-    },
     progression: "SDE I · Nov 2024 – Oct 2026   /   SDE II · Nov 2026 – Present",
     points: [
       "Helped launch the public version of Amazon A to Z. Designed edge routing and request filtering with CloudFront, Lambda@Edge and AWS WAF, keeping guest IDs out of cache keys so visitors could share cached content.",
@@ -233,12 +228,12 @@ export const certificates = [
 export const toolbox: { group: string; items: string[]; proof: string }[] = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java", "Swift", "Objective-C", "SQL", "C++"], proof: "TypeScript daily at Amazon and at home" },
   { group: "Web & platform", items: ["React", "Next.js", "Webpack 5", "Module Federation", "Node.js", "Bun", "Hono", "NestJS"], proof: "Signed-in A to Z site serving 300+ tenants" },
-  { group: "Cloud & edge", items: ["CloudFront", "Lambda@Edge", "AWS WAF", "API Gateway", "ECS", "AWS Lambda", "Amplify", "Firebase", "Azure"], proof: "AWS at Amazon; Firebase in Azelify and DidiServices" },
+  { group: "Cloud & edge", items: ["CloudFront", "Lambda@Edge", "AWS WAF", "API Gateway", "ECS", "AWS Lambda", "Amplify", "Firebase", "Azure"], proof: "Edge routing at Amazon and Firebase in Azelify" },
   { group: "Auth & security", items: ["Sessions", "Cookies & SameSite", "JWT", "Two-person review", "WAF tuning"], proof: "Two years on Amazon sign-in and sessions" },
   { group: "Mobile", items: ["React Native", "iOS", "Android", "GraphQL", "Accessibility"], proof: "A to Z sign-in, rebuilt in React Native" },
   { group: "Data", items: ["PostgreSQL", "MySQL", "SQLite", "MongoDB", "Drizzle", "Prisma"], proof: "Schemas for Azelify, Exva and Loctelli" },
-  { group: "Testing & AI", items: ["Playwright", "Vitest", "CI/CD", "LLM agents", "MCP"], proof: "Latency benchmarks at Amazon; AI tooling at home" },
-  { group: "How I work", items: ["Low-level design", "Code review", "On-call", "Deployments", "Metrics"], proof: "211 code reviews, 18 deploys, primary on-call at Amazon" },
+  { group: "Testing & AI", items: ["Playwright", "Vitest", "CI/CD", "LLM agents", "MCP"], proof: "Performance testing and AI-assisted incident triage at Amazon" },
+  { group: "How I work", items: ["Low-level design", "Code review", "On-call", "Deployments", "Metrics"], proof: "Shared release pipeline and tenant support at Amazon" },
 ]
 
 export type Project = {
@@ -357,14 +352,14 @@ export const cards: Card[] = [
     slug: "platform",
     category: "Amazon · Platform",
     title: "Public A to Z",
-    blurb: "How one frontend serves guests and signed-in employees.",
+    blurb: "I helped launch public A to Z by adapting one frontend for guests and employees and designing routing at the edge.",
     image: { src: "/sets/platform.webp", alt: "A brick gatehouse: cars queue at a WAF gate under a CloudFront cloud, with frontend and backend buildings behind and a new tenant's house going up by crane" },
   },
   {
     slug: "exva",
     category: "Product · Desktop",
     title: "Exva",
-    blurb: "Trading bots that show their work, every single bar.",
+    blurb: "I built a desktop paper-trading app that records the exact values behind every decision and reuses strategy code for backtests.",
     badge: { value: "24/7", label: "bots, on paper" },
     image: { src: "/sets/exva.webp", alt: "A brick trading desk: a robot stands by a candlestick chart holding a receipt that reads RSI(2) 8.4 < 10, BUY on paper, beside BUY, HOLD, SKIP and SELL signs" },
     shot: { src: "/images/exva-home.webp", alt: "Exva home screen in demo mode: equity chart, journal and three bots with their latest receipts" },
@@ -373,28 +368,28 @@ export const cards: Card[] = [
     slug: "sessions",
     category: "Amazon · Auth",
     title: "Cross-Domain Redirects",
-    blurb: "Why a cookie alone couldn’t reliably guide users across sites.",
+    blurb: "I tested the limits of cookie-based redirects across domains and reviewed browser compatibility with security engineers.",
     image: { src: "/sets/sessions.webp", alt: "Two brick islands, Site A and Site B: a minifigure carries a cookie across a bridge through an iframe arch while a cable car overhead links the two accounts" },
   },
   {
     slug: "federation",
     category: "Amazon · Performance",
     title: "Federated Frontend",
-    blurb: "How I brought page load latency back to baseline.",
+    blurb: "I compared code sharing with tree shaking and regrouped JavaScript chunks to recover lost page speed.",
     image: { src: "/sets/chunks.svg", alt: "A stack of colored bricks splits into smaller groups that can load independently." },
   },
   {
     slug: "react-native",
     category: "Amazon · Mobile",
     title: "A to Z Sign-In",
-    blurb: "One sign-in codebase for iOS and Android, with releases every two weeks.",
+    blurb: "I rebuilt sign-in in React Native. A single change now reaches both platforms on a two-week release cycle.",
     image: { src: "/sets/react-native.webp", alt: "Two brick phones, one showing Swift and one Java, with arrows on the floor pointing to one larger phone showing the A to Z sign-in screen and an accessibility mark" },
   },
   {
     slug: "azelify",
     category: "Product · AI",
     title: "Azelify",
-    blurb: "A video editor you direct by talking to it.",
+    blurb: "I’m building an editor that turns a prompt into a shot plan and editable timeline, with tools for captions and publishing.",
     badge: { value: "AI", label: "video editor" },
     image: { src: "/sets/azelify.webp", alt: "A brick film set: a director minifigure with a megaphone says “Cut to the close-up” beside a camera, a clapperboard and a film-strip timeline of colored clips" },
   },
@@ -402,7 +397,7 @@ export const cards: Card[] = [
     slug: "two-person",
     category: "Amazon · Security",
     title: "Two-Person Review",
-    blurb: "The mobile 2PR feature for managers launched in 13 countries.",
+    blurb: "I designed the approval flow and built every mobile screen for managers and associates. The feature launched in 13 countries.",
     image: { src: "/sets/two-person.webp", alt: "Two minifigures each turn a key at a pedestal in front of a vault door, under a green light, a Demo Mode Unlocked sign and a row of flags" },
   },
 ]

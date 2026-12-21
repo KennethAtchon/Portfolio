@@ -9,12 +9,12 @@ export function Experience() {
   return (
     <section id="instructions" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pt-28 md:px-8 md:pt-40">
       <SectionHead
-        kicker="Instructions"
+        kicker="Career & education"
         tone="blue"
-        title="The full instructions."
+        title="Experience"
         aside={
           <>
-            Also known as the résumé.{" "}
+
             <a href={person.resume} target="_blank" rel="noreferrer" className="font-semibold text-blue underline decoration-2 underline-offset-4">
               Get the PDF
             </a>
@@ -36,15 +36,15 @@ export function Experience() {
                 {r.progression && <p className="mt-2 text-sm text-ink-2">{r.progression}</p>}
                 <p className="mt-1 text-[16.5px] font-semibold text-ink-2">
                   {r.org} · <span className="font-normal">{r.place}</span>
-                  {r.current && <span className="label ml-3 inline-block rounded-md border-2 border-ink bg-green px-2 py-1 align-middle font-bold text-white">Building now</span>}
+                  {r.current && <span className="label ml-3 inline-block rounded-md border-2 border-ink bg-green px-2 py-1 align-middle font-bold text-white">Current</span>}
                 </p>
               </div>
             </div>
             <details className="group mt-5">
               <summary className="-my-1 flex min-h-11 cursor-pointer list-none items-center gap-3 font-display text-[16px] font-bold text-blue [&::-webkit-details-marker]:hidden">
                 <span className="grid size-8 place-items-center rounded-md border-2 border-ink bg-yellow text-[18px] leading-none text-ink" aria-hidden><span className="transition-transform group-open:rotate-45">+</span></span>
-                <span className="group-open:hidden">Show {r.points.length} build {r.points.length === 1 ? "step" : "steps"}</span>
-                <span className="hidden group-open:inline">Hide the steps</span>
+                <span className="group-open:hidden">View {r.org} experience</span>
+                <span className="hidden group-open:inline">Hide details</span>
               </summary>
               <ul className="mt-5 grid gap-3">
                 {r.points.map((p) => (
@@ -54,12 +54,6 @@ export function Experience() {
                   </li>
                 ))}
               </ul>
-              {r.highlight && (
-                <div className="mt-6 border-t-2 border-ink pt-5">
-                  <h4 className="font-display text-xl font-bold">{r.highlight.title}</h4>
-                  <p className="mt-2 text-pretty leading-relaxed text-ink-2">{r.highlight.body}</p>
-                </div>
-              )}
             </details>
           </li>
         ))}
@@ -110,17 +104,17 @@ export function Toolbox() {
   return (
     <section id="parts" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pt-28 md:px-8 md:pt-40">
       <SectionHead
-        kicker="Parts list"
+        kicker="Technical skills"
         tone="yellow"
-        title="Pieces in the box."
-        aside="Every part has been used on something real."
+        title="Tools I use"
+        aside="Where I’ve applied each technology across Amazon and my own projects."
       />
       <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-2 [scrollbar-width:none] md:mx-0 md:mt-14 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-4">
         {toolbox.map((g, i) => (
           <div key={g.group} className="callout flex w-[82%] shrink-0 snap-center flex-col p-5 shadow-[4px_5px_0_var(--ink)] md:w-auto">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-[22px] font-extrabold tracking-[-0.02em]">{g.group}</h3>
-              <span className="label text-ink-3">Bag {i + 1}</span>
+
             </div>
             <ul className="mt-4 flex flex-wrap gap-x-2 gap-y-3.5">
               {g.items.map((item, k) => (

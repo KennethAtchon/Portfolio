@@ -2,6 +2,7 @@ import { LogoBrick } from "@/components/brick-ui"
 import { person } from "@/data/profile"
 
 const nav = [
+  { href: "/#amazon", label: "Amazon" },
   { href: "/#journey", label: "Journey" },
   { href: "/#sets", label: "Work" },
   { href: "/#instructions", label: "Experience" },
@@ -24,11 +25,11 @@ export function SiteHeader() {
           className="pointer-events-auto flex items-center gap-1 rounded-2xl border-[2.5px] border-ink bg-white p-1.5 shadow-[3px_4px_0_var(--ink)]"
         >
           {nav.map((item) => (
-            <a key={item.href} href={item.href} className="hidden rounded-[10px] px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-yellow md:block">
+            <a key={item.href} href={item.href} className="hidden rounded-[10px] px-2 lg:px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-yellow md:block">
               {item.label}
             </a>
           ))}
-          <a href="/#contact" className="hidden rounded-[10px] px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-yellow sm:block md:hidden">
+          <a href="/#contact" className="hidden rounded-[10px] px-2 lg:px-3 py-2 text-[15px] font-semibold transition-colors hover:bg-yellow sm:block md:hidden">
             Contact
           </a>
           <a href={person.resume} target="_blank" rel="noreferrer" className="rounded-[10px] border-2 border-ink bg-red px-3 py-1.5 text-[15px] font-bold text-white transition-transform hover:-translate-y-0.5">

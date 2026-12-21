@@ -20,7 +20,8 @@ export function WorldCanvas() {
 
   // Keep the page at the start while the loader is up; give up waiting after 15 seconds.
   useEffect(() => {
-    if (!booting) return
+    if (window.location.hash) setSkipped(true)
+    if (!booting || window.location.hash) return
     const html = document.documentElement
     html.style.overflow = "hidden"
     const timer = window.setTimeout(() => setSkipped(true), 15000)
@@ -154,7 +155,7 @@ export function WorldCanvas() {
       </div>
       <div className="boot" data-done={!booting} role="progressbar" aria-label="Loading the 3D world" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-hidden={!booting}>
         <div className="boot-inner">
-          <p className="label">Kenneth Atchon · built brick by brick</p>
+          <p className="label">Kenneth Atchon · SDE II at Amazon</p>
           <div className="boot-brick" style={{ ["--p" as string]: load.p }} aria-hidden>
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className="boot-stud" data-on={load.p > (i + 1) / 5} />
@@ -163,7 +164,7 @@ export function WorldCanvas() {
           <p className="boot-label">{load.label}…</p>
           <p className="boot-pct">{pct}%</p>
           <button type="button" className="boot-skip" onClick={() => setSkipped(true)} tabIndex={booting ? 0 : -1}>
-            Skip
+            Skip to portfolio
           </button>
         </div>
       </div>

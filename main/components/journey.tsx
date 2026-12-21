@@ -76,11 +76,11 @@ export function Hero() {
       <div className="flex min-h-[92vh] items-end px-4 pb-14 pt-28 md:px-8 lg:sticky lg:top-0 lg:h-screen lg:min-h-0 lg:items-center lg:pb-6">
         <div className="mx-auto w-full max-w-[1440px]">
           <p className="rise label inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 shadow-[2px_3px_0_var(--ink)]" style={step(0)}>
-            <span className="size-2.5 rounded-full bg-green" aria-hidden />
-            {hero.kicker}
+            <span className="size-2.5 shrink-0 rounded-full bg-green" aria-hidden />
+            {person.title} · {hero.kicker}
           </p>
           <h1 className="mt-6 text-[clamp(3.6rem,min(10vw,15vh),136px)] font-extrabold leading-[0.9] tracking-[-0.05em] [text-shadow:0_2px_0_rgb(255_255_255/0.6)]">
-            <span className="snap inline-block" style={step(1)}>
+            <span className="snap hero-word inline-block" style={step(1)}>
               {hero.title[0]}
             </span>{" "}
             <span
@@ -91,15 +91,16 @@ export function Hero() {
               <span className="absolute -top-[0.11em] left-[14%] h-[0.1em] w-[17%] rounded-t-[0.05em] border-[3px] border-b-0 border-ink bg-red" aria-hidden />
               <span className="absolute -top-[0.11em] right-[14%] h-[0.1em] w-[17%] rounded-t-[0.05em] border-[3px] border-b-0 border-ink bg-red" aria-hidden />
             </span>{" "}
-            <span className="snap block" style={step(3)}>
+            <span className="snap hero-word block" style={step(3)}>
               {hero.title[2]}
             </span>
           </h1>
-          <p className="rise mt-6 inline-block rounded-xl bg-white/85 px-4 py-2.5 text-[clamp(1.05rem,1.5vw,1.35rem)] font-semibold backdrop-blur-sm" style={step(4)}>
+          <p className="rise mt-6 inline-block max-w-[490px] rounded-xl bg-white/85 px-4 py-2.5 text-[clamp(1.05rem,1.5vw,1.35rem)] font-semibold backdrop-blur-sm" style={step(4)}>
             {hero.line}
           </p>
-          <div className="rise pointer-events-auto mt-7 flex" style={step(5)}>
-            <a href="#chicago" className="brick">
+          <div className="rise pointer-events-auto mt-5 flex flex-wrap gap-3" style={step(5)}>
+            <a href="#amazon" className="brick">Amazon work <Arrow dir="down" /></a>
+            <a href="#chicago" className="brick brick-white">
               {hero.cta}
               <Arrow dir="down" />
             </a>
@@ -112,14 +113,14 @@ export function Hero() {
 
 /** On phones the 3D gets a clear window before each card, and the camera arrives while it is in view. */
 function Window({ stop }: { stop: number }) {
-  return <div data-stop-mobile={stop} className="h-[82vh] lg:hidden" aria-hidden />
+  return <div data-stop-mobile={stop} className="h-[68vh] lg:hidden" aria-hidden />
 }
 
 export function Journey() {
   return (
     <div id="journey">
       {stops.map((s, i) => (
-        <section key={s.id} id={s.id} data-stop={i + 1} className="stop pointer-events-none relative z-10 lg:min-h-[150vh] lg:scroll-mt-[-25vh]">
+        <section key={s.id} id={s.id} data-stop={i + 1} className="stop pointer-events-none relative z-10 lg:min-h-[130vh] lg:scroll-mt-[-25vh]">
           <Window stop={i + 1} />
           <div className={`px-3 pb-6 md:px-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:pb-0 lg:pt-16 ${s.card === "right" ? "lg:justify-end" : ""}`}>
             <div className={`mx-auto flex w-full max-w-[1440px] ${s.card === "right" ? "lg:justify-end lg:pr-[5vw]" : "lg:pl-[5vw]"}`}>
@@ -134,7 +135,7 @@ export function Journey() {
 
 export function Summit() {
   return (
-    <section id="summit" data-stop={stops.length + 1} className="stop pointer-events-none relative z-10 pb-[24vh] lg:min-h-[160vh] lg:scroll-mt-[-30vh] lg:pb-0">
+    <section id="summit" data-stop={stops.length + 1} className="stop pointer-events-none relative z-10 pb-[24vh] lg:min-h-[130vh] lg:scroll-mt-[-30vh] lg:pb-0">
       <Window stop={stops.length + 1} />
       <div className="px-3 md:px-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:pt-16">
         <div className="mx-auto w-full max-w-[1440px] lg:pl-[5vw]">
@@ -146,8 +147,8 @@ export function Summit() {
             <h2 className="mt-4 text-[clamp(2rem,3.4vw,46px)] font-extrabold leading-[0.95] tracking-[-0.035em]">{summit.title}</h2>
             <p className="mt-2 text-[18px] font-semibold text-yellow">{summit.line}</p>
             <div className="mt-6 flex flex-wrap gap-x-4 gap-y-5">
-              <a href="#sets" className="brick">
-                See the work
+              <a href="#operations" className="brick">
+                On-call tools
                 <Arrow dir="down" />
               </a>
               <a href={mailto} className="brick brick-white">

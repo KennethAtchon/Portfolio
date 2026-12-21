@@ -9,12 +9,12 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" })
 
 const description =
-  "Kenneth Atchon is a Software Development Engineer II at Amazon in Seattle. Scroll a brick-built journey from Chicago to the Space Needle: sign-in, sessions, edge platforms on CloudFront and Lambda@Edge, Module Federation performance and React Native."
+  "Kenneth Atchon is a Software Development Engineer II at Amazon in Seattle. Explore his work on Amazon A to Z, React Native sign-in, web infrastructure and AI tools for incident response."
 
 export const metadata: Metadata = {
   metadataBase: new URL(person.site),
   title: {
-    default: "Kenneth Atchon · Built brick by brick",
+    default: "Kenneth Atchon · SDE II at Amazon",
     template: "%s · Kenneth Atchon",
   },
   description,

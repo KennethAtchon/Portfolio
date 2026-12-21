@@ -1,3 +1,4 @@
+import { Amazon, Operations } from "@/components/amazon"
 import { Experience, Toolbox } from "@/components/about"
 import { Contact } from "@/components/contact"
 import { Hero, Journey, Summit } from "@/components/journey"
@@ -24,7 +25,9 @@ export default function Home() {
         {/* Opaque pages of the booklet. The 3D world stops rendering while they fill the screen. */}
         <div data-cover className="relative z-10 border-t-[2.5px] border-ink bg-paper pb-32">
           <div className="stud-edge absolute inset-x-0 -top-[12px]" aria-hidden />
+          <Amazon />
           <Sets />
+          <Operations />
           <Experience />
           <Toolbox />
           <MoreProjects />
