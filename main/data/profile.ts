@@ -121,16 +121,16 @@ export const work: Work[] = [
   },
   {
     id: "two-person",
-    title: "Two-person review for mobile demo mode",
+    title: "Mobile 2PR demo mode for managers",
     short: "I designed the first version of the approval flow and built the complete mobile interface for managers and associates.",
     period: "Q3 – Q4 2025",
     context:
-      "Before the rollout, Amazon managers needed a way to request a mobile demo session and get approval from a second person.",
+      "The manager-facing mobile demo mode required two-person review (2PR). This feature needed approval before release. The separate demo mode for Apple App Review was outside the scope of that requirement.",
     did: [
       "Before our first UX consultation, I mapped out what the manager and the approving associate would each see. The UX team used that work to finalize the design.",
       "I implemented every screen in the final design, including the manager’s request and waiting screens and the associate’s approval screen. A teammate handled the backend changes.",
     ],
-    outcome: "Mobile demo mode launched with two-person approval in the US and 12 EU countries.",
+    outcome: "After release approval, the mobile 2PR feature launched in the US and 12 EU countries.",
     metrics: [
       { value: "13", label: "countries launched" },
       { value: "2", label: "user roles" },
@@ -200,7 +200,7 @@ export const roles: Role[] = [
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Rebuilt eight A to Z sign-in screens in React Native so one implementation served iOS and Android. Sign-in updates moved from monthly native releases to JavaScript releases every two weeks.",
       "Implemented shared sign-in state with React Context, session expiration and a demo mode for Apple App Review. Built the logging system and migrated 100+ metrics from the native apps.",
-      "Designed the initial two-person approval flow for mobile demos. The UX team refined my design, and I built all manager and associate screens for the launch in 13 countries.",
+      "Designed the mobile two-person review (2PR) flow for managers. UX refined my design, and I built every screen. The 2PR feature received release approval and launched in 13 countries.",
     ],
   },
   {
@@ -423,7 +423,7 @@ export const cards: Card[] = [
     slug: "two-person",
     category: "Amazon · Security",
     title: "Two-Person Review",
-    blurb: "Mobile demo mode launched in 13 countries with two-person approval.",
+    blurb: "The mobile 2PR feature for managers launched in 13 countries.",
     image: { src: "/sets/two-person.webp", alt: "Two minifigures each turn a key at a pedestal in front of a vault door, under a green light, a Demo Mode Unlocked sign and a row of flags" },
   },
   {
