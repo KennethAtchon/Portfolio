@@ -209,7 +209,7 @@ export function MigrationFigure() {
   return (
     <Frame
       viewBox="0 0 566 318"
-      label="Before: the React Native app depends on separate iOS and Android sign-in code, so every change is written twice. After: one React Native sign-in package containing context, session expiry, demo mode and logging, which feeds 100+ metrics."
+      label="Before: the React Native app depends on separate iOS and Android sign-in code, so every change is written twice. After: one React Native sign-in package containing context, session expiry, a demo for Apple App Review and logging, which feeds 100+ metrics."
     >
       <Markers id={id} />
       <T x={0} y={16} size={10} weight={600} fill="var(--fg)">
@@ -245,7 +245,7 @@ export function MigrationFigure() {
       </T>
       <Box x={340} y={132} w={98} h={46} title="Context" sub="React state" />
       <Box x={444} y={132} w={98} h={46} title="Session" sub="expiry" />
-      <Box x={340} y={184} w={98} h={46} title="Demo mode" sub="for testers" />
+      <Box x={340} y={184} w={98} h={46} title="Demo mode" sub="Apple App Review" />
       <Box x={444} y={184} w={98} h={46} title="Logging" sub="new path" />
       <Arrow id={id} d="M493,230 V274" />
       <Box x={430} y={276} w={126} h={34} title="100+ metrics" />

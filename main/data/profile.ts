@@ -105,7 +105,7 @@ export const work: Work[] = [
       "A to Z is the app Amazon associates use to manage their work. Most of it already ran on React Native, but sign-in was still two native codebases, Swift / Objective-C and Java, so every change was built twice and kept in sync by hand.",
     did: [
       "Rebuilt 8 authentication screens from Figma and the legacy designs, accessible from day one: screen-reader labels throughout and layouts that hold up at every screen size.",
-      "I used React Context to share sign-in state across screens, handled session expiration and built a demo mode for app testers.",
+      "I used React Context to share sign-in state across screens, handled session expiration and built a mobile demo mode for Apple’s App Review team.",
       "I built the logging system and migrated 100+ metrics from the native apps, removing redundant metrics along the way.",
     ],
     outcome:
@@ -121,11 +121,11 @@ export const work: Work[] = [
   },
   {
     id: "two-person",
-    title: "Unlocked demo mode in 13 countries with two-person review",
-    short: "Closed the security finding that was blocking demo mode’s rollout to the US and the EU.",
+    title: "Two-person review for mobile demo mode",
+    short: "I worked on the mobile approval flow that lets an Amazon manager start a demo after a second person approves.",
     period: "Q3 – Q4 2025",
     context:
-      "Demo mode couldn’t launch in the US or EU until a security finding was closed: one person could start a demo session entirely on their own.",
+      "Before the rollout, Amazon managers needed a way to request a mobile demo session and get approval from a second person.",
     did: [
       "Built two-person review as its own package, which kept the main authentication package from growing into a monolith.",
       "Implemented the associate’s approval screen, the manager’s waiting state with polling for the decision, and the deep links that connect the two.",
@@ -189,7 +189,7 @@ export const roles: Role[] = [
     progression: "SDE I · Nov 2024 – Oct 2026   /   SDE II · Nov 2026 – Present",
     points: [
       "Helped launch the public version of Amazon A to Z. Designed edge routing and request filtering with CloudFront, Lambda@Edge and AWS WAF, keeping guest IDs out of cache keys so visitors could share cached content.",
-      "Adapted a shared micro-frontend shell to select tenant configurations using the visitor type supplied by the edge renderer, with the domain as a fallback. Built both sites locally and verified both experiences in a development stack.",
+      "Adapted a shared micro-frontend shell to select tenant configurations using visitor type from the edge renderer or the domain as a fallback. Built both sites locally and tested both in a development stack.",
       "Co-owned the dark mode rollout across 89 tenants. Extended the user profile service and exposed the theme preference through GraphQL so clients could request the new field without changing existing queries.",
       "Implemented web theming and identified a compatibility risk in mobile WebViews running the same frontend code. Used the app token supplied by the mobile client to keep web theme changes from affecting in-app screens.",
       "Designed Lambda@Edge cookie rotation so theme changes took effect without waiting for the 15-minute CloudFront cache to expire. The cache hit rate rose from 8% to 9.3%.",
@@ -199,7 +199,8 @@ export const roles: Role[] = [
       "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Rebuilt eight A to Z sign-in screens in React Native so one implementation served iOS and Android. Sign-in updates moved from monthly native releases to JavaScript releases every two weeks.",
-      "Implemented shared sign-in state with React Context, session expiration and a demo mode for testers. Built the logging system and migrated 100+ metrics from the native apps.",
+      "Implemented shared sign-in state with React Context, session expiration and a demo mode for Apple App Review. Built the logging system and migrated 100+ metrics from the native apps.",
+      "Helped build two-person approval for managers starting mobile demo sessions.",
     ],
   },
   {
@@ -422,7 +423,7 @@ export const cards: Card[] = [
     slug: "two-person",
     category: "Amazon · Security",
     title: "Two-Person Review",
-    blurb: "Two keys to start a demo. 13 countries unlocked.",
+    blurb: "A second person approves a manager’s mobile demo request.",
     image: { src: "/sets/two-person.webp", alt: "Two minifigures each turn a key at a pedestal in front of a vault door, under a green light, a Demo Mode Unlocked sign and a row of flags" },
   },
   {
