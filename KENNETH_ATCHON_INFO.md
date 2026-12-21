@@ -25,29 +25,20 @@
 
 ## Current Position
 
-**Software Development Engineer** at **Amazon**
-- **Location**: Seattle, WA
-- **Start Date**: November 2024
-- **Status**: Present
-- **Team**: Authentication Team for AtoZ App
-- **Responsibilities**:
-  - Work on the authentication team for Amazon's AtoZ app, a public-facing internal application
-  - Contribute significantly to React Native migration projects, modernizing legacy mobile applications
-  - Develop and maintain cross-platform mobile applications using React Native, Objective-C/Swift, and Java
-  - Learned and implemented GraphQL for mobile application data fetching and API integration
-  - Collaborate with cross-functional teams to deliver high-quality mobile software solutions
-  - Implement automated testing and CI/CD pipelines improving deployment efficiency by 40%
-  - Optimize mobile application performance and user experience across iOS and Android platforms
-  - Build scalable mobile solutions that impact millions of users worldwide across iOS and Android platforms
-  - Handle various development tasks as needed, adapting to project requirements
+**Software Development Engineer II at Amazon** · Seattle, WA
+
+- Software Development Engineer I, November 2024 – October 2026
+- Software Development Engineer II, November 2026 – present
 
 ## Work Experience
 
-### Software Development Engineer - Amazon
-**Period**: November 2024 - Present  
-**Location**: Seattle, WA
+### Amazon A to Z
 
-Work on the authentication team for Amazon's AtoZ app, a public-facing internal application. Contribute significantly to React Native migration projects, modernizing legacy mobile applications. Develop and maintain cross-platform mobile applications using React Native, Objective-C/Swift, and Java. Learned and implemented GraphQL for mobile application data fetching and API integration. Collaborate with cross-functional teams to deliver high-quality mobile software solutions. Implement automated testing and CI/CD pipelines improving deployment efficiency by 40%. Optimize mobile application performance and user experience across iOS and Android platforms. Handle various development tasks as needed, adapting to project requirements.
+- Helped launch public A to Z. Designed edge routing and request filtering, adapted the shared frontend for both visitor types and tested both sites in a development stack.
+- Maintained the shared frontend and backend release pipeline. The signed-in platform serves 300+ tenants. The public platform has a separate tenant population.
+- Restored signed-in page load latency to baseline after a code sharing regression.
+- Co-owned dark mode for 89 tenants, including the profile service, GraphQL, web interface and mobile WebView compatibility. Cookie rotation avoided waiting for the 15-minute cache to expire. The hit rate rose from 8% to 9.3%.
+- Built a package ownership map and AI skills for incident summaries and routine tenant change requests. Engineers retain approval and ticket closure responsibilities.
 
 #### Work Summary
 
@@ -55,21 +46,22 @@ Work on the authentication team for Amazon's AtoZ app, a public-facing internal 
 
 **AtoZMobileAuthentication Migration to React Native (Q4 2024 - Q2 2025)**
 - Contributed to complete migration from native iOS/Android to React Native under Arthur's leadership
-- Recreated 8+ authentication screens with enhanced accessibility features
+- Recreated 8 authentication screens with enhanced accessibility features
 - Migrated 100+ metrics from native ios/android and eliminated redundant metrics
 - Implemented React Context, session management, demo mode, and logging systems
 
-**Impact**: AtoZ (Amazon's internal platform for managing associates/employees) had a login page that was built in native iOS/Android. There were multiple issues with this. AtoZ codebase was mostly already on React Native and we wanted to migrate to React Native to better integrate with other features of the app. The native iOS/Android codebase was also very tedious to update - a developer would have to update both the iOS codebase and the Android codebase and they had different development principles and ways to update to ensure parity. This had the effect of doubling development time. We would also need to learn how both sides of the codebases work which is extra overhead. The React Native migration cut the development time in half by merging them into one codebase, ensured the login of AtoZ was modernized like the rest of the app, and we improved things like code readability, metrics, and accessibility while doing the migration.
+**Impact**
+
+One React Native implementation served iOS and Android. Sign-in updates moved from monthly native releases to JavaScript releases every two weeks.
 
 I was in charge of creating the new authentication screens based on provided Figma and old design, and I was in charge of enhancing accessibility features to make the login screen born accessible. I ensured great coverage on screen sizes, good screen reader functionality with accessibility labels and text.
 
-I implemented things like: React Context, session management (session expiration logic), demo mode (for app testers), and logging system (found a new way to log metrics and implemented all the previous logging into the new app).
+I implemented shared sign-in state, session expiration, Apple App Review demo mode, logging and metrics migration.
 
-**2-Person Review Spoofing for Demo Mode (Q3-Q4 2025)**
-- Delivered 2PR security solution addressing Shepherd risk from Amazon Security
-- Created Spoofing package preventing monolith growth
-- Implemented polling mechanism, approval screens, and deeplink handling
-- **Impact**: Unlocked demo mode expansion to US and 12 EU countries
+**Mobile two-person review for managers (Q3–Q4 2025)**
+
+- Created the initial flow, which the UX team refined, and implemented the manager and associate screens. A teammate handled the backend.
+- The mobile 2PR feature received release approval and launched in the US and 12 EU countries. The Apple App Review demo was separate.
 
 **Context**: Our current package was growing into a monolith and we took the initiative to split it. We created our new feature in a separate package to ensure the main package doesn't become a monolith. I implemented the polling mechanism, the approval screen for associates, and waiting state for managers, and I also worked on the deeplink handling and ensuring it works properly. This helped unlock the demo mode expansion to the US and 12 EU countries. It was currently locked due to security concerns that I helped address.
 
@@ -133,7 +125,7 @@ I'm Kenneth Atchon, a Software Engineer with expertise in full-stack web develop
 
 My experience includes improving AI training datasets, transforming Figma designs into responsive websites, and optimizing cloud infrastructures. I'm passionate about leveraging technology to solve complex problems, continuously learning, and delivering high-quality solutions that drive user engagement and efficiency.
 
-As a Software Development Engineer at Amazon, I work on the authentication team for the AtoZ app, a public-facing internal application. I contribute significantly to React Native migration projects and develop cross-platform mobile applications using React Native, Objective-C/Swift, and Java. I've learned and implemented GraphQL for mobile application data fetching and API integration. I work on building scalable mobile solutions that impact millions of users worldwide across iOS and Android platforms, while handling various development tasks as needed.
+I’m a Software Development Engineer II at Amazon in Seattle. My work on A to Z spans web platforms, mobile authentication, release infrastructure and engineering automation.
 
 ## Technical Skills
 
@@ -358,8 +350,7 @@ Passionate software engineer with expertise in full-stack web development and cl
 - **Copy**: `main/data/journey.ts` (journey stops) and `main/data/profile.ts` (work, résumé roles, toolbox).
 - **Set boxes**: each case study's box art is a brick diorama (`main/lib/sets/models.ts`), rendered to
   `main/public/sets/<slug>.webp` with `node scripts/render-sets.mjs` (run from `main/`; needs Playwright's Chromium).
-- **Sections**: journey stops, Sets (case studies at `/work/[slug]`), Instructions (résumé), Parts list (toolbox),
-  MOCs (side projects), Contact.
+- **Sections**: journey, Amazon progression, dark mode, case studies, on-call engineering, experience, skills, independent projects and contact.
 
 ### Previous Portfolios
 - Swiss editorial layout in `main` (Oct 2026), replaced by the brick journey (Dec 2026).
@@ -368,7 +359,7 @@ Passionate software engineer with expertise in full-stack web development and cl
 
 ## Additional Notes
 
-- Experience level: 1-2 years professional experience
+- Promoted to SDE II in November 2026 after two years at Amazon
 - Available for freelance work
 - Strong foundation in both theoretical concepts and practical applications
 - Focus on continuous learning and delivering high-quality solutions
