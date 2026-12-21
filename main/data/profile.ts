@@ -99,14 +99,14 @@ export const work: Work[] = [
   {
     id: "react-native",
     title: "Rebuilt the A to Z sign-in experience in React Native",
-    short: "Merged separate iOS and Android sign-in codebases into one, with accessibility built in from day one.",
+    short: "I rebuilt sign-in for iOS and Android in one codebase, from the screens and session logic to logging and metrics.",
     period: "Q4 2024 – Q2 2025",
     context:
       "A to Z is the app Amazon associates use to manage their work. Most of it already ran on React Native, but sign-in was still two native codebases, Swift / Objective-C and Java, so every change was built twice and kept in sync by hand.",
     did: [
       "Rebuilt 8 authentication screens from Figma and the legacy designs, accessible from day one: screen-reader labels throughout and layouts that hold up at every screen size.",
-      "Implemented the shared React Context state, session expiration, a demo mode for app testers, and a new logging system.",
-      "Migrated 100+ metrics from the native apps and removed the redundant ones along the way.",
+      "I used React Context to share sign-in state across screens, handled session expiration and built a demo mode for app testers.",
+      "I built the logging system and migrated 100+ metrics from the native apps, removing redundant metrics along the way.",
     ],
     outcome:
       "Engineers could implement a sign-in change once for both iOS and Android. We merged those changes into JavaScript releases every two weeks instead of waiting for the monthly native release.",
@@ -198,7 +198,8 @@ export const roles: Role[] = [
       "Built a multi-agent review workflow that ran independent checks on my changes and automatically applied fixes. Wrote debugging guides that teammates used to resolve issues in their own work.",
       "Maintained the shared CI/CD pipeline for frontend and backend services supporting 300+ tenants on the signed-in site. Resolved hundreds of tenant issues on call and unblocked releases by fixing merge conflicts, integration tests and deployment workflows.",
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
-      "Migrated eight A to Z sign-in screens to React Native so engineers could implement each change once for iOS and Android. Updates moved from monthly native releases to JavaScript releases every two weeks.",
+      "Rebuilt eight A to Z sign-in screens in React Native so one implementation served iOS and Android. Sign-in updates moved from monthly native releases to JavaScript releases every two weeks.",
+      "Implemented shared sign-in state with React Context, session expiration and a demo mode for testers. Built the logging system and migrated 100+ metrics from the native apps.",
     ],
   },
   {
