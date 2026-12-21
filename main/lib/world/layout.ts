@@ -2,7 +2,7 @@ import type { Headgear } from "../bricks/minifig"
 import type { Atmosphere } from "./env"
 
 // Where everything stands, and what the camera does at each stop. The road runs from Chicago (z ≈ 0)
-// toward the Space Needle at the far end (z ≈ -660), so the Needle is on the horizon the whole way.
+// toward the Space Needle at the far end (z ≈ -960), so the Needle is on the horizon the whole way.
 
 export type V3 = [number, number, number]
 
@@ -13,6 +13,7 @@ const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 /** Hold still around each stop, move between them. */
 export const dwell = (t: number) => smoother(clamp01((t - 0.16) / 0.68))
 
+export const COFFEE: V3 = [roadX(-904), 0.4, -904]
 export const NEEDLE: V3 = [0, 0, -960]
 
 export const PLACES = {
@@ -21,7 +22,7 @@ export const PLACES = {
   laneTech: { at: [42, 0, -125] as V3, yaw: -0.24 },
   crownPoint: { at: [-42, 0, -250] as V3, yaw: 0.24 },
   pnw: { at: [42, 0, -375] as V3, yaw: -0.24 },
-  seattle: { at: [-42, 0, -620] as V3, yaw: 0.24 },
+  seattle: { at: [7, 0, -620] as V3, yaw: 0 },
   brazil: { at: [42, 0, -745] as V3, yaw: -0.26 },
   apollo: { at: [-44, 0, -865] as V3, yaw: 0.3 },
 }
@@ -55,6 +56,34 @@ function local(place: { at: V3; yaw: number }, [x, y, z]: V3): V3 {
 /** A spot on the road, nudged toward the diorama's side so the text card doesn't cover it. */
 const kenAt = (z: number, dx = 0): V3 => [roadX(z) + dx, 0.4, z]
 
+// Follow the campus crosswalk, then the aisle between the desks. Points are
+// in the classroom's local frame, shared with the stationary figure in pnw.ts.
+export const DESK: V3 = [5.5, 0.4, -4.6]
+const walkIn = [[-28, 0.4, 22], [-6, 0.4, 22], [-6, 0.4, 5], [2.4, 0.4, 5], [2.4, 0.4, -4.6], DESK].map((point) => local(PLACES.pnw, point as V3))
+const turn = kenAt(walkIn[0][2])
+const approach = [turn, ...walkIn]
+const distance = approach.map(() => 0)
+for (let j = 1; j < approach.length; j++) {
+  const a = approach[j - 1],
+    b = approach[j]
+  distance[j] = distance[j - 1] + Math.hypot(b[0] - a[0], b[2] - a[2])
+}
+
+export function classroomWalk(t: number): V3 {
+  const start = pz + 13
+  const street = start - turn[2]
+  const traveled = dwell(t) * (street + distance[distance.length - 1])
+  if (traveled <= street) return kenAt(start - traveled)
+  for (let j = 1; j < approach.length; j++) {
+    if (traveled > street + distance[j]) continue
+    const a = approach[j - 1],
+      b = approach[j]
+    const u = (traveled - street - distance[j - 1]) / (distance[j] - distance[j - 1])
+    return [a[0] + (b[0] - a[0]) * u, 0.4, a[2] + (b[2] - a[2]) * u]
+  }
+  return approach[approach.length - 1]
+}
+
 const DAWN: Atmosphere = { top: 0x3b6fb6, horizon: 0xf6cfae, bottom: 0x8fb38a, sun: 0xffc08a, sunIntensity: 2.6, hemi: 0.95, fog: 0xc9d6ea, night: 0, az: 60, el: 18 }
 const MORNING: Atmosphere = { top: 0x4f8fdc, horizon: 0xcfe6fb, bottom: 0x8fb38a, sun: 0xfff1d6, sunIntensity: 2.8, hemi: 1.0, fog: 0xcfe3f5, night: 0, az: 50, el: 38 }
 const NOON: Atmosphere = { top: 0x3f86e0, horizon: 0xd8ecff, bottom: 0x8fb38a, sun: 0xffffff, sunIntensity: 3.0, hemi: 1.05, fog: 0xd6e9fb, night: 0, az: 25, el: 55 }
@@ -75,14 +104,14 @@ const [nx, , nz] = NEEDLE
 
 // ─── The Space Needle elevator ──────────────────────────────────────────────────────────────────────
 // A glass car on the outside of the core, between two pairs of legs, facing the road. It rides from the
-// plaza to the observation level while the journey goes from stop 8 to stop 9.
+// plaza to the observation level while the journey goes from stop 9 to stop 10.
 
 export const ELEVATOR = { angle: Math.PI / 6, r: 5.6, bottom: 0.4, top: 0.4 + 104 * 1.2 }
 const SUMMIT = { cam: [nx + 50, 134, nz + 72] as V3, target: [nx + 2, 131, nz + 2] as V3 }
 
 /** How far up the elevator is, 0 to 1, for a given journey progress. */
 export function rideProgress(p: number) {
-  return p <= 8 ? 0 : p >= 9 ? 1 : dwell(p - 8)
+  return p <= 9 ? 0 : p >= 10 ? 1 : dwell(p - 9)
 }
 
 /** The elevator floor's position in world space. */
@@ -125,21 +154,23 @@ export const STOPS: Stop[] = [
   // Building and Tribune Tower either side, the Magnificent Mile and the yellow brick road beyond.
   { cam: [8, 48, 96], target: [-4, 6, 8], card: "right", atmo: MORNING, gear: "beanie", ken: kenAt(cz + 28), next: "walk" },
   // 2 · Lane Tech
-  { ...beside(PLACES.laneTech.at), atmo: MORNING, gear: "backpack", ken: kenAt(lz + 13, 7.5), next: "walk" },
+  { ...beside(PLACES.laneTech.at), atmo: MORNING, gear: "backpack", ken: kenAt(lz + 13), next: "walk" },
   // 3 · Crown Point
   { ...beside(PLACES.crownPoint.at), atmo: NOON, gear: "laptop", ken: kenAt(pz + 13), next: "walk" },
   // 4 · Purdue Northwest
   // Looking into the open-front classroom.
-  { cam: local(PLACES.pnw, [-5, 21, 40]), target: local(PLACES.pnw, [-3, 2, -6]), card: "left", atmo: AFTERNOON, gear: "gradcap", ken: kenAt(uz + 13, 7.5), next: "fly", inside: true, portraitAim: -0.4 },
+  { cam: local(PLACES.pnw, [-5, 21, 40]), target: local(PLACES.pnw, [-3, 2, -6]), card: "left", atmo: AFTERNOON, gear: "gradcap", ken: kenAt(uz + 13), next: "fly", inside: true, portraitAim: -0.4 },
   // 5 · Seattle, Day 1
-  { ...beside(PLACES.seattle.at, { height: 32, look: 13 }), atmo: GOLDEN, gear: "lanyard", ken: kenAt(sz + 13), next: "walk" },
+  { cam: [5, 25, -530], target: [5, 23, -623], card: "right", portraitAim: 0, atmo: GOLDEN, gear: "lanyard", ken: kenAt(sz + 13), next: "walk" },
   // 6 · Brazil
-  { ...beside(PLACES.brazil.at), atmo: GOLDEN, gear: "hardhat", ken: kenAt(bz + 13, 7.5), next: "walk" },
+  { ...beside(PLACES.brazil.at), atmo: GOLDEN, gear: "hardhat", ken: kenAt(bz + 13), next: "walk" },
   // 7 · Apollo
   { ...beside(PLACES.apollo.at, { height: 34, look: 22, back: 104 }), atmo: DUSK, gear: "helmet", ken: kenAt(az + 14), next: "walk" },
-  // 8 · The foot of the Needle: headphones on, into the elevator.
+  // The handoff happens on the near side of the stand, before entering the plaza.
+  { cam: [COFFEE[0]-1.3, 5.6, -889], target: [COFFEE[0]+4.7, 4.1, -904], card: "right", atmo: DUSK, gear: "lanyard", ken: kenAt(COFFEE[2], 2.1), next: "walk", portraitAim: 0 },
+  // 9 · The foot of the Needle: headphones on, into the elevator.
   { ...rideCamera(0), card: "left", atmo: TWILIGHT, gear: "headphones", ken: elevatorDoor(), next: "ride", portraitAim: 0 },
-  // 8 · On top of the Needle at night.
+  // 10 · On top of the Needle at night.
   { cam: SUMMIT.cam, target: SUMMIT.target, atmo: NIGHT, gear: "headphones", ken: [nx + 12.5, 0.4 + 108 * 1.2, nz + 17.5], card: "left" },
 ]
 
@@ -149,6 +180,13 @@ export const VIA: Record<number, { cam: V3; target: V3 }[]> = {
   0: [{ cam: [62, 92, 160], target: [-8, 8, 30] }],
   // North up the Magnificent Mile, between the towers.
   1: [{ cam: [-3, 40, 16], target: [0, 12, -56] }],
-  4: [{ cam: [6, 100, -470], target: [-12, 50, -600] }],
+  4: [{ cam: [6, 96, -440], target: [3, 53, -492] }],
+  5: [
+    { cam: [7, 14, -590], target: [6, 8, -621] },
+    { cam: [6, 12, -625], target: [3, 5, -662] },
+    { cam: [1, 27, -650], target: [2, 5, -686] },
+  ],
+  7: [{ cam: [4, 20, -844], target: [3, 4, -876] }],
+  8: [{ cam: [4, 7, -915], target: [8, 4, -934] }],
 
 }

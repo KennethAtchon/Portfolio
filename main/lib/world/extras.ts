@@ -5,7 +5,7 @@ import { Grid } from "../bricks/grid"
 import { PALETTE, type ColorName } from "../bricks/palette"
 import { rng, roundTree, tower } from "./kit"
 import type { Frame, Piece } from "./landmarks"
-import { ELEVATOR, NEEDLE, PLACES, roadX } from "./layout"
+import { COFFEE, ELEVATOR, NEEDLE, PLACES, roadX } from "./layout"
 import { inCity } from "./chicago"
 import { WATER_Y } from "./water"
 import { nearOverpass, streetDist } from "./street"
@@ -96,7 +96,7 @@ export function traffic(count = 26): Piece {
 export function streetlights(): Piece {
   const group = new THREE.Group()
   const spots: [number, number][] = []
-  for (let z = Z_START - 10; z > Z_END + 10; z -= 26) for (const s of [-1, 1]) if (!nearOverpass(z, 20)) spots.push([roadX(z) + s * 5.6, z])
+  for (let z = Z_START - 10; z > Z_END + 10; z -= 26) for (const s of [-1, 1]) if (!nearOverpass(z, 20) && Math.abs(z - COFFEE[2]) > 12 && Math.abs(z - PLACES.seattle.at[2]) > 38) spots.push([roadX(z) + s * 5.6, z])
   const pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 6).translate(0, 3.1, 0), plastic("darkGray"), spots.length)
   const head = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 0.35, 0.9).translate(0, 6.3, 0), brickMaterials().light, spots.length)
   const m = new THREE.Matrix4()
@@ -119,7 +119,7 @@ export function flowers(): Piece {
   const pts: [number, number, ColorName][] = []
   const bed = (cx: number, cz: number, n: number, spread: number) => {
     const col = cols[Math.floor(r() * cols.length)]
-    if (streetDist(cx, cz) < 8) return
+    if ((cz < -352 && cz > -368 && cx > 0) || streetDist(cx, cz) < 8 || Math.abs(cz - COFFEE[2]) < 12 || Math.abs(cz - PLACES.seattle.at[2]) < 40) return
     for (let i = 0; i < n; i++) pts.push([Math.round(cx + (r() - 0.5) * spread) + 0.5, Math.round(cz + (r() - 0.5) * spread * 0.6) + 0.5, r() < 0.8 ? col : cols[Math.floor(r() * cols.length)]])
   }
   for (let z = Z_START - 4; z > Z_END + 20; z -= 9) for (const s of [-1, 1]) if (r() < 0.55 && !inCity(roadX(z), z)) bed(roadX(z) + s * (7.5 + r() * 3), z, 5 + Math.floor(r() * 6), 4)

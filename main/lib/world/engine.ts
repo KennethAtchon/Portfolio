@@ -16,7 +16,8 @@ import { apollo, brazil, crownPoint, laneTech, rainier, seattle, spaceNeedle, ty
 import { chicago, inCity } from "./chicago"
 import { inMetro, metro } from "./metro"
 import { purdueNorthwest } from "./pnw"
-import { dwell, elevatorAt, NEEDLE, PLACES, rideCamera, STOPS, VIA, roadX, type V3 } from "./layout"
+import { campus, espressoStand, takeawayCup } from "./campus"
+import { classroomWalk, COFFEE, dwell, elevatorAt, NEEDLE, PLACES, rideCamera, STOPS, VIA, roadX, type V3 } from "./layout"
 
 export type Quality = "high" | "low"
 export type LoadProgress = (fraction: number, label: string) => void
@@ -58,6 +59,9 @@ export class World {
   private kenPos = new THREE.Vector3()
   private kenPrev = new THREE.Vector3()
   private kenYaw = 0
+  private stride = 0
+  private cup = takeawayCup()
+  private grip = new THREE.Vector3()
   private plane = new THREE.Group()
   private clouds: THREE.Object3D[] = []
   private fireworks!: THREE.InstancedMesh
@@ -134,7 +138,13 @@ export class World {
       ["Building Lane Tech", () => this.place(laneTech(), PLACES.laneTech.at, PLACES.laneTech.yaw)],
       ["Building Crown Point", () => this.place(crownPoint(), PLACES.crownPoint.at, PLACES.crownPoint.yaw)],
       ["Building Purdue Northwest", () => this.place(purdueNorthwest(), PLACES.pnw.at, PLACES.pnw.yaw)],
-      ["Building Seattle", () => this.place(seattle(), PLACES.seattle.at, PLACES.seattle.yaw)],
+      ["Building Seattle", () => {
+        const hub = seattle()
+        campus(hub.group)
+        this.place(hub, PLACES.seattle.at, PLACES.seattle.yaw)
+        this.place(espressoStand(), COFFEE)
+        this.scene.add(this.cup)
+      }],
       ["Building Brazil", () => this.place(brazil(), PLACES.brazil.at, PLACES.brazil.yaw)],
       ["Building Apollo", () => this.place(apollo(), PLACES.apollo.at, PLACES.apollo.yaw)],
       ["Building the Space Needle", () => this.buildNeedle()],
@@ -295,7 +305,7 @@ export class World {
     for (let i = 0; i < 4000 && planted < 300; i++) {
       const x = Math.round((r() - 0.5) * 520)
       const z = Math.round(150 - r() * 1150)
-      if (Math.abs(x - roadX(z)) < 10) continue
+      if ((Math.abs(x - PLACES.seattle.at[0]) < 52 && Math.abs(z - PLACES.seattle.at[2]) < 42) || Math.abs(x - roadX(z)) < 10 || (Math.abs(z - COFFEE[2]) < 12 && Math.abs(x - COFFEE[0]) < 18)) continue
       if (inCity(x, z, 6) || inMetro(x, z) || streetDist(x, z) < 9 || isWater(x, z) || isWater(x + 3, z) || isWater(x - 3, z) || isWater(x, z + 3) || isWater(x, z - 3)) continue
       if (keepOut.some(([px, , pz]) => Math.hypot(x - px, z - pz) < 42)) continue
       if (TOWNS.some(([tx, tz]) => Math.abs(x - tx) < 24 && Math.abs(z - tz) < 20)) continue
@@ -350,6 +360,8 @@ export class World {
       const rr = rng(100 + i)
       const inFlight = i < 12
       c.position.set((rr() - 0.5) * (inFlight ? 300 : 800), inFlight ? 70 + rr() * 26 : 95 + rr() * 70, inFlight ? -430 - rr() * 130 : 150 - rr() * 1200)
+      // Drifting clouds must stay above the chase camera's sightline.
+      if (inFlight) c.position.y += 43
       c.scale.setScalar(inFlight ? 1.4 : 2)
       c.userData.speed = 0.6 + rr() * 1.2
       this.clouds.push(c)
@@ -360,9 +372,28 @@ export class World {
     const pg = new Grid("brick")
     pg.box(-1, 0, -7, 3, 2, 15, "white")
     pg.box(-1, 2, -5, 3, 1, 11, "white")
-    pg.box(-9, 0, -1, 19, 1, 4, "white")
+    for (const side of [-1, 1]) {
+      for (let i = 2; i <= 10; i++) {
+        const edge = Math.floor((i - 2) * 0.58) - 2
+        pg.box(i * side, 0, edge, 1, 1, i > 8 ? 2 : 4, i > 8 ? "blue" : "white")
+      }
+      pg.box(side * 10, 1, 2, 1, 1, 2, "blue")
+      const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.83, 0.74, 3.7, 16), plastic("silver"))
+      engine.rotation.x = Math.PI / 2
+      engine.position.set(side * 4.7, -0.66, -0.55)
+      const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 3.74, 16), plastic("black"))
+      vent.rotation.x = Math.PI / 2
+      vent.position.copy(engine.position)
+      this.plane.add(engine, vent)
+      pg.box(side, 0, -6, 1, 1, 12, "azure")
+    }
+    pg.box(0, 1, -9, 1, 1, 1, "white")
+    pg.box(-1, 2, -6, 3, 1, 1, "darkBlue")
     pg.box(-3, 0, 6, 7, 1, 2, "white")
-    pg.box(0, 2, 6, 1, 4, 2, "blue")
+    pg.box(0, 2, 5, 1, 1, 3, "blue")
+    pg.box(0, 3, 6, 1, 2, 2, "blue")
+    pg.set(0, 5, 7, "azure")
+    pg.box(-1, 1, 6, 3, 1, 2, "skyGlass")
     pg.box(-1, 1, -8, 3, 1, 1, "darkBlue")
     for (let z = -5; z < 6; z += 2) {
       pg.set(-1, 1, z, "windowBlue")
@@ -561,8 +592,7 @@ export class World {
 
   private look = new THREE.Vector3()
   private fwd = new THREE.Vector3()
-  private flyFrom = new THREE.Vector3()
-  private flyTo = new THREE.Vector3()
+  private chase = new THREE.Vector3()
   private flyPos = new THREE.Vector3()
   private atmo = { ...STOPS[0].atmo }
 
@@ -595,11 +625,57 @@ export class World {
       // Step back a little so the Needle stays in the narrow frame.
       this.camera.position.lerp(look, -0.18)
     }
+    if (!this.override && STOPS[i + 1].inside) {
+      const focus = THREE.MathUtils.smoothstep(t, 0.25, 0.5) * (1 - THREE.MathUtils.smoothstep(t, 0.73, 0.84))
+      const [x, y, z] = classroomWalk(t)
+      look.lerp(this.chase.set(x, y + 3, z), focus)
+      this.camera.position.lerp(this.chase.set(x - 9, 24, z + 42), focus)
+    }
     // The elevator ride: the camera rises alongside the car.
     if (!this.override && STOPS[i].next === "ride") {
       const rc = rideCamera(e)
       this.camera.position.set(...rc.cam)
       look.set(...rc.target)
+    }
+    // Sample the flight once. Use the same point for the aircraft and the tracking shot.
+    const flight = STOPS[i].next === "fly"
+    const lock = flight ? THREE.MathUtils.smoothstep(t, 0.13, 0.29) * (1 - THREE.MathUtils.smoothstep(t, 0.72, 0.86)) : 0
+    this.plane.visible = lock > 0
+    if (this.plane.visible) {
+      const f = clamp01((t - 0.13) / 0.73)
+      const angle = Math.PI * f
+      const pos = this.flyPos.set(6 - 17 * Math.sin(angle), 7 + 63 * Math.sin(angle), -385 - 205 * f)
+      this.plane.position.copy(pos)
+      this.plane.rotation.set(
+        Math.atan2(63 * Math.PI * Math.cos(angle), 205),
+        Math.atan2(17 * Math.PI * Math.cos(angle), 205),
+        0.22 * Math.sin(2 * angle),
+        "YXZ",
+      )
+      this.plane.scale.setScalar(THREE.MathUtils.smoothstep(t, 0.22, 0.3) * (1 - THREE.MathUtils.smoothstep(t, 0.72, 0.81)))
+      if (!this.override) {
+        const back = this.portrait ? 53 : 35
+        this.chase.set(15 + 9 * Math.cos(angle), 12 + 6 * Math.sin(angle), back).add(pos)
+        this.camera.position.lerp(this.chase, lock)
+        look.lerp(pos, lock)
+      }
+    }
+    const campusView = THREE.MathUtils.smoothstep(p, 4.8, 4.86) * (1 - THREE.MathUtils.smoothstep(p, 5.16, 5.43))
+    if (!this.override && this.portrait) {
+      this.camera.position.z += campusView * 26
+      if (i === 5) look.x += (roadX(look.z) - look.x) * Math.sin(Math.PI * e)
+    }
+    if (!this.override && p > 7.5 && p < 8.4) {
+      // An establishing shot of the kiosk, then a portrait as he lifts the cup.
+      const cafe = THREE.MathUtils.smoothstep(p, 7.5, 7.82) * (1 - THREE.MathUtils.smoothstep(p, 8.17, 8.4))
+      const close = THREE.MathUtils.smoothstep(p, 7.98, 8.145) * (1 - THREE.MathUtils.smoothstep(p, 8.16, 8.36))
+      const [x, , z] = COFFEE
+      if (this.portrait) {
+        look.x += 1.4 * cafe
+        this.camera.position.z += 2 * cafe
+      }
+      this.camera.position.lerp(this.chase.set(x + 1.1, 4.9, z + (this.portrait ? 8 : 6.9)), close)
+      look.lerp(this.chase.set(x + 2.8, 3.7, z), close)
     }
     // A little parallax from the pointer, so the scene answers the mouse.
     if (!this.override && this.motion) {
@@ -612,7 +688,8 @@ export class World {
     this.camera.lookAt(look)
     // Slide the picture away from the text card: +1 when the card is on the left.
     const sideOf = (k: number) => (STOPS[k].card === "left" ? 1 : -1)
-    this.side = this.override ? 0 : sideOf(i) + (sideOf(i + 1) - sideOf(i)) * e
+    this.side = this.override ? 0 : (sideOf(i) + (sideOf(i + 1) - sideOf(i)) * e) * (1-lock)
+    this.side *= 1 - 0.27 * campusView
     this.applyView()
 
     // Light and sky.
@@ -621,19 +698,6 @@ export class World {
 
     // Minifigure.
     this.updateKen(i, t, dt)
-
-    // Plane for the flight west.
-    if (STOPS[i].next === "fly" && t > 0.12 && t < 0.78) {
-      const f = clamp01((t - 0.12) / 0.76)
-      const from = this.flyFrom.set(...STOPS[i].ken)
-      const to = this.flyTo.set(...STOPS[i + 1].ken)
-      const pos = this.flyPos.copy(from).lerp(to, f)
-      pos.y = 10 + Math.sin(f * Math.PI * 0.9) * 72
-      pos.x -= Math.sin(f * Math.PI) * 8
-      this.plane.position.copy(pos)
-      this.plane.rotation.set(Math.cos(f * Math.PI) * 0.22, Math.atan2(-(to.x - from.x), -(to.z - from.z)), Math.sin(f * Math.PI * 2) * 0.25, "YXZ")
-      this.plane.visible = true
-    } else this.plane.visible = false
 
     for (const c of this.clouds) {
       if (this.motion) c.position.x += dt * c.userData.speed
@@ -665,8 +729,10 @@ export class World {
     const to = STOPS[i + 1]
     const prev = this.kenPrev.copy(this.kenPos)
     let visible = true
-    if (from.next === "walk") {
-      const w = clamp01((t - 0.1) / 0.8)
+    if (to.inside) {
+      this.kenPos.set(...classroomWalk(t))
+    } else if (from.next === "walk") {
+      const w = dwell(t)
       const z = from.ken[2] + (to.ken[2] - from.ken[2]) * w
       const off0 = from.ken[0] - roadX(from.ken[2])
       const off1 = to.ken[0] - roadX(to.ken[2])
@@ -682,14 +748,18 @@ export class World {
       } else this.kenPos.set(car[0], car[1] + 0.4, car[2])
     } else {
       // Flights and launches: off the map in the middle, then arrive.
-      visible = t < 0.2 || t > 0.8
+      visible = t >= 0.86
       this.kenPos.set(...(t < 0.5 ? from.ken : to.ken))
     }
     // At a stop where he goes inside, the diorama has its own minifig: hide the walker there.
-    if ((from.inside && t < 0.12) || (to.inside && t > 0.88)) visible = false
+    if (to.inside && t >= 0.84) visible = false
     const moved = this.kenPos.distanceTo(prev)
-    const walking = visible && moved > 0.02 && moved < 5
-    const gear = (t < 0.5 ? from : to).gear
+    const walking = visible && moved > 0.002 && moved < 12 && from.next === "walk"
+    const p = i + t
+    const pickup = THREE.MathUtils.smoothstep(p, 7.84, 7.99)
+    const lift = THREE.MathUtils.smoothstep(p, 7.99, 8.13)
+    if (walking) this.stride += moved * 1.8
+    const gear = to.inside && t > 0.7 ? "none" : (t < 0.5 ? from : to).gear
     const kp = this.kenPos
     let yaw: number
     if (walking) yaw = Math.atan2(kp.x - prev.x, kp.z - prev.z)
@@ -697,6 +767,10 @@ export class World {
     let d = yaw - this.kenYaw
     d = Math.atan2(Math.sin(d), Math.cos(d))
     this.kenYaw += d * Math.min(1, dt * 8)
+    // The takeaway cup rests on the counter until the hand closes around it.
+    this.cup.position.set(COFFEE[0] + 3.27, COFFEE[1] + 2.8, COFFEE[2] + 1.305)
+    const counterPose = THREE.MathUtils.smoothstep(p, 7.8, 7.84) * (1 - THREE.MathUtils.smoothstep(p, 8.14, 8.26))
+    this.kenYaw = Math.atan2(Math.sin(this.kenYaw), Math.cos(this.kenYaw)) * (1 - counterPose)
     if (visible) this.ken(gear)
     for (const [g, fig] of this.kens) {
       const on = visible && g === gear
@@ -714,8 +788,15 @@ export class World {
           fig.root.rotation.y += h * Math.PI * 2
         }
       }
-      fig.waving = !walking && (t < 0.12 || t > 0.88)
-      fig.update(this.motion ? dt : 0, walking ? 1 : 0)
+      fig.waving = p < 7.78 && !walking && (t < 0.12 || t > 0.88)
+      fig.update(this.motion ? dt : 0, walking ? 1 : 0, walking && this.motion ? this.stride : undefined)
+      if (pickup > 0) {
+        fig.reachForCup(pickup, lift, this.grip)
+        if (p >= 7.99) {
+          this.cup.position.copy(this.grip)
+          this.cup.position.y -= 0.42
+        }
+      }
     }
     this.updateNotes(visible && gear === "headphones" ? this.kenPos : null)
   }

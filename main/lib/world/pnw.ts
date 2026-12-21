@@ -1,3 +1,4 @@
+import { DESK } from "./layout"
 import * as THREE from "three"
 import { plastic } from "../bricks/build"
 import { buildCrowd, outfit, type CrowdFig } from "../bricks/crowd"
@@ -192,7 +193,7 @@ export function purdueNorthwest(): Piece {
   const ken = new Minifig(kenFig("none", "hoodie"))
   ken.waving = true
   ken.update(0.2, 0)
-  ken.root.position.set(5.5, P, -4.6)
+  ken.root.position.set(...DESK)
   ken.root.rotation.y = 0.15
   group.add(ken.root)
 
@@ -248,7 +249,8 @@ export function purdueNorthwest(): Piece {
   })
   return {
     group,
-    update: ({ t, motion }) => {
+    update: ({ t, p, motion }) => {
+      ken.root.visible = p >= 3.84 && p < 4.24
       const tt = motion ? t : 0
       caps.forEach((c) => {
         const { x, z, ph } = c.userData as { x: number; z: number; ph: number }

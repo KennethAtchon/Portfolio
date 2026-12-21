@@ -120,7 +120,7 @@ export function Journey() {
   return (
     <div id="journey">
       {stops.map((s, i) => (
-        <section key={s.id} id={s.id} data-stop={i + 1} className="stop pointer-events-none relative z-10 lg:min-h-[130vh] lg:scroll-mt-[-25vh]">
+        <section key={s.id} id={s.id} data-stop={i + 1} className={`stop pointer-events-none relative z-10 lg:min-h-[130vh] lg:scroll-mt-[-25vh] ${s.id === "pnw" ? "mb-[85vh]" : ""}`}>
           <Window stop={i + 1} />
           <div className={`px-3 pb-6 md:px-8 lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center lg:pb-0 lg:pt-16 ${s.card === "right" ? "lg:justify-end" : ""}`}>
             <div className={`mx-auto flex w-full max-w-[1440px] ${s.card === "right" ? "lg:justify-end lg:pr-[5vw]" : "lg:pl-[5vw]"}`}>

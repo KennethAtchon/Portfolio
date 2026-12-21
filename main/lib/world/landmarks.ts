@@ -392,14 +392,7 @@ function geodesic(r: number, detail: number) {
 
 export function seattle(): Piece {
   const group = new THREE.Group()
-  const base = baseplate(-28, -24, 56, 50, "lightGray")
-  base.box(-20, 0, -4, 30, 1, 22, "tan", true)
-  add(group, base, 0)
-
   const g = new Grid("brick")
-  tower(g, -26, 0, -22, 11, 34, 10, "silver", { win: "windowBlue", every: 2, roof: "darkGray" })
-  tower(g, 14, 0, -22, 12, 26, 10, "darkBlue", { win: "windowBlue", every: 2, band: { color: "silver", every: 6 }, roof: "silver" })
-  tower(g, 16, 0, 0, 9, 10, 9, "sandBlue", { win: "windowBlue", every: 2 })
   // Plants inside the spheres.
   for (const [x, z, r] of [
     [-6, 4, 8],
@@ -409,13 +402,6 @@ export function seattle(): Piece {
     for (let y = 0; y < 4; y++) g.disc(x, y, z, r - y * 1.4, y % 2 ? "green" : "brightGreen")
   roundTree(g, -6, 3, 4, 3.4, "lime")
   roundTree(g, 6, 3, 2, 2.6, "brightGreen")
-  for (const [x, z] of [
-    [-26, 10],
-    [-26, 20],
-    [-16, 22],
-    [26, -4],
-  ])
-    pine(g, x, 0, z, 2)
   add(group, g)
 
   for (const [x, z, r] of [
@@ -423,16 +409,16 @@ export function seattle(): Piece {
     [6.5, 2, 8.5],
     [0, -7.5, 7.5],
   ]) {
-    const s = geodesic(r, 1)
+    const s = geodesic(r, 3)
     s.position.set(x, PLATE + r * 0.35, z)
     group.add(s)
   }
-  sign(group, "DAY 1", 20.5, PLATE + 5 * B + 1.2, 9.2, { w: 7, h: 2.4, bg: "#f4f4f4", fg: "#1b2a34", border: "#1b2a34" })
-  people(group, 6, [
-    [-19, -3, 28, 20, 10],
-    [10, 14, 14, 8, 4],
-  ])
-  return { group }
+  sign(group, "THE SPHERES", 0, 2.2, 15, {w:12,h:2.3,bg:"#183733",fg:"#ffffff"})
+  people(group, 6, [[-15, 11, 5, 7, 3], [10, 10, 4, 7, 2]])
+  group.position.set(-23,0,7)
+  const plaza = new THREE.Group()
+  plaza.add(group)
+  return { group: plaza }
 }
 
 // ─── Brazil: the brick factory where every package gets built ─────────────────────────────────────────

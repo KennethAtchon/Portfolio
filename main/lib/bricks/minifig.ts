@@ -1,5 +1,6 @@
 import * as THREE from "three"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
+import { printedSign } from "./print"
 import { plastic } from "./build"
 import { PALETTE, type ColorName } from "./palette"
 
@@ -277,76 +278,35 @@ function kenFaceTexture() {
     g.ellipse(cx, 270, 12, 8, 0, 0, Math.PI * 2)
     g.fill()
 
-    // Lips: a thin upper lip, a fuller lower lip, an easy closed smile.
-    g.fillStyle = "#4a2b22"
+    // Bold pad-printed details remain legible when the whole face is a dozen pixels high.
+    g.lineJoin = "round"
+    g.fillStyle = "#fff5df"
+    g.strokeStyle = ink
+    g.lineWidth = 10
     g.beginPath()
-    g.moveTo(cx - 64, 350)
-    g.quadraticCurveTo(cx - 30, 330, cx, 340)
-    g.quadraticCurveTo(cx + 30, 330, cx + 64, 350)
-    g.quadraticCurveTo(cx, 362, cx - 64, 350)
+    g.moveTo(cx - 80, 338)
+    g.bezierCurveTo(cx - 36, 357, cx + 37, 357, cx + 83, 332)
+    g.bezierCurveTo(cx + 50, 409, cx - 49, 411, cx - 80, 338)
     g.fill()
-    g.fillStyle = "#8a5249"
-    g.beginPath()
-    g.moveTo(cx - 58, 353)
-    g.quadraticCurveTo(cx, 364, cx + 58, 353)
-    g.quadraticCurveTo(cx + 40, 384, cx, 386)
-    g.quadraticCurveTo(cx - 40, 384, cx - 58, 353)
-    g.fill()
-    g.fillStyle = "rgba(255,220,210,0.22)"
-    g.beginPath()
-    g.ellipse(cx, 372, 22, 5, 0, 0, Math.PI * 2)
-    g.fill()
-    g.strokeStyle = "#24140f"
-    g.lineWidth = 4.5
-    g.beginPath()
-    g.moveTo(cx - 68, 346)
-    g.quadraticCurveTo(cx, 366, cx + 68, 346)
     g.stroke()
-
-    // Eyes: white, dark brown irises, a catchlight, and a heavy upper lid.
-    for (const s of [-1, 1]) {
-      const ex = cx + s * 80
-      const ey = 228
-      g.fillStyle = "#efe8de"
-      g.beginPath()
-      g.moveTo(ex - 32, ey)
-      g.quadraticCurveTo(ex, ey - 20, ex + 32, ey)
-      g.quadraticCurveTo(ex, ey + 16, ex - 32, ey)
-      g.fill()
-      g.fillStyle = "#2a1810"
-      g.beginPath()
-      g.arc(ex - s * 2, ey + 1, 12.5, 0, Math.PI * 2)
-      g.fill()
-      g.fillStyle = "#070403"
-      g.beginPath()
-      g.arc(ex - s * 2, ey + 1, 6, 0, Math.PI * 2)
-      g.fill()
-      g.fillStyle = "#ffffff"
-      g.beginPath()
-      g.arc(ex - s * 2 + 4, ey - 4, 3.5, 0, Math.PI * 2)
-      g.fill()
+    for (const side of [-1, 1]) {
+      const x = cx + side * 109
+      const eye = (dx: number, dy: number, rx: number, ry: number, col: string) => {
+        g.fillStyle = col
+        g.beginPath()
+        g.ellipse(x + dx, 223 + dy, rx, ry, 0, 0, Math.PI * 2)
+        g.fill()
+      }
+      eye(0, 0, 34, 40, "#24150f")
+      eye(0, -1, 30, 36, "#0c0909")
+      eye(-9, -14, 11, 12, "#fffdf6")
+      eye(11, 12, 4, 5, "#c6905a")
       g.strokeStyle = ink
-      g.lineWidth = 6
-      g.lineCap = "round"
+      g.lineWidth = 17
       g.beginPath()
-      g.moveTo(ex - 34, ey + 1)
-      g.quadraticCurveTo(ex, ey - 19, ex + 34, ey - 1)
+      g.moveTo(x - side * 44, 157)
+      g.quadraticCurveTo(x, side === 1 ? 124 : 134, x + side * 44, 151)
       g.stroke()
-      g.strokeStyle = "rgba(40,24,16,0.55)"
-      g.lineWidth = 3
-      g.beginPath()
-      g.moveTo(ex - 28, ey - 12)
-      g.quadraticCurveTo(ex, ey - 26, ex + 28, ey - 13)
-      g.stroke()
-      // Eyebrows: thick and nearly straight.
-      g.fillStyle = "#120b08"
-      g.beginPath()
-      g.moveTo(ex - s * 42, 196)
-      g.quadraticCurveTo(ex, 178, ex + s * 44, 186)
-      g.lineTo(ex + s * 44, 192)
-      g.quadraticCurveTo(ex, 188, ex - s * 42, 208)
-      g.closePath()
-      g.fill()
     }
   })
   return kenFace
@@ -601,6 +561,7 @@ export class Minifig {
   private legR = new THREE.Group()
   private armL = new THREE.Group()
   private armR = new THREE.Group()
+  private handR!: THREE.Mesh
   private head = new THREE.Group()
   /** Hats and headphones go here; on Kenneth it is a touch bigger, to clear his hair. */
   private hat = new THREE.Group()
@@ -683,6 +644,7 @@ export class Minifig {
       const hand = cast(new THREE.Mesh(handGeo, skinM))
       hand.position.set(s * 0.22, -1.3, 0.12)
       hand.rotation.set(Math.PI / 2, 0, Math.PI * 0.25)
+      if (s === 1) this.handR = hand
       arm.add(a, hand)
       this.rig.add(arm)
     }
@@ -691,7 +653,7 @@ export class Minifig {
     this.head.position.y = 3.5
     const neck = cast(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 10), skinM))
     neck.position.y = 0.1
-    const faceM = new THREE.MeshStandardMaterial({ map: ken ? kenFaceTexture() : faceTexture(PALETTE[skin].hex), roughness: 0.35 })
+    const faceM = new THREE.MeshStandardMaterial({ map: ken ? kenFaceTexture() : faceTexture(PALETTE[skin].hex), roughness: ken ? 0.61 : 0.35 })
     const headGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.0, ken ? 40 : 24)
     headGeo.rotateY(Math.PI)
     const head = cast(new THREE.Mesh(headGeo, [faceM, skinM, skinM]))
@@ -786,10 +748,17 @@ export class Minifig {
       }
       case "lanyard": {
         hairCap()
-        const strap = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 6, 16, Math.PI), plastic("darkAzure"))
-        strap.rotation.set(Math.PI * 0.62, 0, Math.PI)
-        add(this.rig, strap, 0, 3.25, 0.28)
-        add(this.rig, new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.6, 0.05), plastic("white")), 0, 2.5, 0.54)
+        const path = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.42, 3.5, 0.07),
+          new THREE.Vector3(-0.39, 3.44, 0.545),
+          new THREE.Vector3(0, 2.76, 0.56),
+          new THREE.Vector3(0.39, 3.44, 0.545),
+          new THREE.Vector3(0.42, 3.5, 0.07),
+        ])
+        const strap = new THREE.Mesh(new THREE.TubeGeometry(path, 30, 0.04, 6, false), plastic("darkBlue"))
+        this.rig.add(strap)
+        add(this.rig, printedSign("KA", { w: 0.57, h: 0.51, depth: 0.065, bg: "#fff4db", fg: "#14304c" }), 0, 2.53, 0.56)
+        add(this.rig, new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.1, 0.07), plastic("orange")), 0, 2.26, 0.56)
         break
       }
       case "laptop": {
@@ -825,10 +794,24 @@ export class Minifig {
     }
   }
 
+  /** Curl the arm around an upright cup. Return the grip in world space. */
+  reachForCup(reach: number, lift: number, grip: THREE.Vector3) {
+    this.armR.rotation.x += (-1.456 - 0.48 * lift - this.armR.rotation.x) * reach
+    this.armR.rotation.z *= 1 - reach
+    this.head.rotation.y = this.head.rotation.y * (1 - reach) + 0.26 * (1 - lift) * reach
+    this.handR.rotation.x = Math.PI / 2
+    this.handR.scale.setScalar(1)
+    this.head.rotation.x = 0.2 * reach * (1 - lift)
+    // Keep the open claw horizontal as the raised arm pivots.
+    this.handR.rotation.x = Math.PI / 2 - this.armR.rotation.x * reach
+    this.handR.scale.setScalar(1 + 0.48 * reach)
+    this.armR.localToWorld(grip.set(0.22, -1.3, 0.12))
+  }
+
   /** Advance the idle / walk / wave animation. `walk` is 0 (still) to 1 (full stride). */
-  update(dt: number, walk = 0) {
+  update(dt: number, walk = 0, stridePhase?: number) {
     this.phase += dt * (walk > 0.01 ? 9 : 1.6)
-    const s = Math.sin(this.phase)
+    const s = Math.sin(stridePhase ?? this.phase)
     const stride = 0.6 * walk
     this.legL.rotation.x = s * stride
     this.legR.rotation.x = -s * stride
@@ -840,7 +823,10 @@ export class Minifig {
       this.armR.rotation.x = s * stride * 0.8
       this.armR.rotation.z *= 0.9
     }
+    this.handR.rotation.x = Math.PI / 2
+    this.handR.scale.setScalar(1)
+    this.head.rotation.x = 0
     this.head.rotation.y = walk > 0.05 ? 0 : Math.sin(this.phase * 0.5) * 0.35
-    this.rig.position.y = walk > 0.05 ? Math.abs(Math.cos(this.phase)) * 0.12 : 0
+    this.rig.position.y = walk > 0.05 ? Math.abs(Math.cos(stridePhase ?? this.phase)) * 0.12 : 0
   }
 }

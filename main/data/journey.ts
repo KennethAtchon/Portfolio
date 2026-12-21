@@ -108,8 +108,17 @@ export const stops: Stop[] = [
     card: "right",
   },
   {
-    id: "needle",
+    id: "coffee",
     step: 8,
+    place: "Seattle · Coffee break",
+    title: "One stop before the Needle.",
+    line: "I’ve passed Day 1, Doppler and the Spheres. Next up is a coffee to go and an elevator ride over Seattle.",
+    stats: [],
+    card: "right",
+  },
+  {
+    id: "needle",
+    step: 9,
     place: "Space Needle · Seattle",
     title: "Promoted to SDE II.",
     line: "In November 2026, two years after joining Amazon, I became a Software Development Engineer II. My work spans web infrastructure, mobile sign-in and tools for on-call engineers.",
@@ -120,7 +129,7 @@ export const stops: Stop[] = [
 ]
 
 export const summit = {
-  step: 9,
+  step: 10,
   place: "Top of the Space Needle",
   title: "What I work on now.",
   line: "I turn recurring engineering problems into shared tools, from drafting routine code changes to finding the right team during an incident.",
