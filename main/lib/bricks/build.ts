@@ -247,3 +247,9 @@ export function brickMesh(w: number, h: number, d: number, color: ColorName, stu
 export function plastic(color: ColorName, extra: THREE.MeshStandardMaterialParameters = {}) {
   return new THREE.MeshStandardMaterial({ color: PALETTE[color].hex, roughness: 0.34, metalness: 0, envMapIntensity: 0.55, ...extra })
 }
+
+/** Fresh, shiny ABS for a part seen up close: clear-coated when the bricks around it are. `coat` 0 is satin. */
+export function molded(params: THREE.MeshStandardMaterialParameters, coat = 0.35) {
+  const look = { roughness: 0.42, metalness: 0, envMapIntensity: 0.45, ...params }
+  return glossy ? new THREE.MeshPhysicalMaterial({ ...look, clearcoat: coat, clearcoatRoughness: 0.28 }) : new THREE.MeshStandardMaterial({ ...look, roughness: look.roughness * 0.85 })
+}

@@ -31,11 +31,10 @@ export const PALETTE = {
   silver: { hex: 0xb8bcc2, kind: "solid" },
   gold: { hex: 0xaa7f2e, kind: "solid" },
   pink: { hex: 0xfc97ac, kind: "solid" },
-  // Kenneth's likeness: his skin tone, a beige tee, a black puffer jacket and blue jeans.
-  kenSkin: { hex: 0x6b4632, kind: "solid" },
-  beige: { hex: 0xcdbba3, kind: "solid" },
-  puffer: { hex: 0x1d2126, kind: "solid" },
-  denim: { hex: 0x3b5d8a, kind: "solid" },
+  // Kenneth's likeness: his skin tone, a maroon tank top and navy jeans.
+  kenSkin: { hex: 0x804a2e, kind: "solid" },
+  tank: { hex: 0x651a28, kind: "solid" },
+  navy: { hex: 0x1f3357, kind: "solid" },
   // City stone and glass.
   limestone: { hex: 0xd9ceb4, kind: "solid" },
   bronze: { hex: 0x2f2a25, kind: "solid" },

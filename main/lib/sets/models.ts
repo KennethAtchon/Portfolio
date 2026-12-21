@@ -50,7 +50,7 @@ function cast<T extends THREE.Mesh>(m: T) {
   return m
 }
 
-const KEN: MinifigOptions = kenFig()
+const KEN: MinifigOptions = kenFig("none", false)
 
 function fig(group: THREE.Group, opts: MinifigOptions & { wave?: boolean; walk?: boolean }, x: number, z: number, ry = 0, y = P) {
   const f = new Minifig(opts)
@@ -318,82 +318,7 @@ function sessions(): SetModel {
   return { group, view: { az: 8, el: 26, zoom: 0.88, lift: 2 } }
 }
 
-// ─── 4 · Federated Frontend: the chunk consolidator ───────────────────────────────────────────────
-
-function federation(): SetModel {
-  const group = new THREE.Group()
-  add(group, baseplate(-22, -14, 44, 28, "lightGray", "yellow"), 0)
-  const g = new Grid("brick")
-  const r = rng(9)
-  const pile: ColorName[] = ["red", "blue", "yellow", "green", "orange", "azure", "white", "lime", "pink"]
-  for (let x = -20; x <= -12; x++)
-    for (let z = -9; z <= 3; z++) {
-      const d = Math.hypot(x + 16, (z + 3) * 0.8)
-      const h = Math.max(0, Math.round(4.5 - d * 0.75 + (r() - 0.5) * 1.5))
-      for (let y = 0; y < h; y++) if (r() > 0.12) g.set(x, y, z, pile[Math.floor(r() * pile.length)])
-    }
-  // Belts in and out.
-  for (const x of [-11, -6, 5, 10]) g.box(x, 0, -3, 1, 1, 1, "darkGray")
-  g.box(-11, 1, -4, 7, 1, 3, "black")
-  g.box(5, 1, -4, 6, 1, 3, "black")
-  g.set(-10, 2, -3, "red")
-  g.set(-8, 2, -3, "azure")
-  g.set(-7, 2, -3, "yellow")
-  // The machine, with a funnel on top.
-  g.box(-4, 0, -7, 9, 7, 8, "yellow")
-  g.box(-3, 3, 0, 7, 1, 1, "windowBlue")
-  g.walls(-5, 7, -8, 11, 1, 10, "orange")
-  g.walls(-6, 8, -9, 13, 1, 12, "orange")
-  // Tenants: a little town along the back.
-  for (let i = 0; i < 18; i++) {
-    const x = -20 + i * 2.3
-    const h = 1 + Math.floor(r() * 3)
-    g.box(Math.round(x), 0, -13, 1, h, 1, pile[i % pile.length])
-  }
-  add(group, g)
-
-  const mega = brickMesh(2, 1.2, 4, "blue")
-  mega.scale.setScalar(2.2)
-  put(group, mega, 15.5, P, -2.5)
-  sign(group, "bundle.js", 15.5, P + 1.4, 1.96, { w: 4, h: 1.1, bg: "#0055bf", fg: "#ffffff" })
-  sign(group, "CONSOLIDATOR", 0.5, P + 5.4 * B, 1.17, { w: 8, h: 1.3, bg: "#1b2a34", fg: "#f2cd37" })
-  for (const x of [-2, 3]) put(group, clockFace(0.9), x, P + 1.8 * B, 1.03)
-  sign(group, "N REQUESTS", -16, P + 0.9, 5.2, { w: 7, h: 1.4, bg: "#ffffff", fg: "#1b2a34", border: "#1b2a34" })
-  sign(group, "1 REQUEST", 15.5, P + 0.9, 6.2, { w: 6.4, h: 1.4, bg: "#00852b", fg: "#ffffff" })
-
-  const board = panel(7.5, 6.2, (c, W, H) => {
-    c.fillStyle = "#ffffff"
-    c.fillRect(0, 0, W, H)
-    c.fillStyle = "#1b2a34"
-    c.font = FONT(W * 0.066)
-    c.textAlign = "center"
-    c.fillText("EVERY CONFIG, MEASURED", W / 2, H * 0.13)
-    const cols = 6
-    const rows = 4
-    const s = W * 0.11
-    const gx = (W - cols * s - (cols - 1) * s * 0.3) / 2
-    for (let i = 0; i < cols; i++)
-      for (let j = 0; j < rows; j++) {
-        const x = gx + i * s * 1.3
-        const y = H * 0.24 + j * s * 1.3
-        const best = i === 3 && j === 1
-        c.fillStyle = best ? "#0055bf" : (i + j) % 4 === 0 ? "#ffffff" : "#ece6d6"
-        c.strokeStyle = best ? "#0055bf" : "#a0a5a9"
-        c.setLineDash((i + j) % 4 === 0 ? [6, 6] : [])
-        c.lineWidth = 3
-        c.beginPath()
-        c.roundRect(x, y, s, s, 8)
-        c.fill()
-        c.stroke()
-      }
-  })
-  put(group, board, 10, P + 6.2, -10, -0.25)
-  for (const dx of [-2.6, 2.6]) put(group, cast(new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.2, 0.4), plastic("darkGray"))), 10 + dx * Math.cos(0.25), P + 1.6, -10 + dx * Math.sin(0.25))
-  fig(group, { ...KEN, gear: "hardhat", wave: true }, 6, 5, -0.3)
-  return { group, view: { az: 14, el: 30, zoom: 0.9 } }
-}
-
-// ─── 5 · A to Z Sign-In: two phones become one ───────────────────────────────────────────────────
+// ─── 4 · A to Z Sign-In: two phones become one ───────────────────────────────────────────────────
 
 function screen(kind: "signin" | "swift" | "java") {
   return (c: CanvasRenderingContext2D, W: number, H: number) => {
@@ -510,7 +435,7 @@ function reactNative(): SetModel {
   return { group, view: { az: 0, el: 18, zoom: 0.86, lift: 2 } }
 }
 
-// ─── 6 · Azelify: direct the edit by talking to it ──────────────────────────────────────────────
+// ─── 5 · Azelify: direct the edit by talking to it ──────────────────────────────────────────────
 
 function azelify(): SetModel {
   const group = new THREE.Group()
@@ -641,7 +566,7 @@ function azelify(): SetModel {
   return { group, view: { az: -10, el: 26, zoom: 0.88, lift: 1.5 } }
 }
 
-// ─── 7 · Two-Person Review: two keys open the vault ─────────────────────────────────────────────
+// ─── 6 · Two-Person Review: two keys open the vault ─────────────────────────────────────────────
 
 function flagTexture(i: number) {
   const sets = [
@@ -726,99 +651,11 @@ function twoPerson(): SetModel {
   return { group, view: { az: 0, el: 22, zoom: 0.86, lift: 2 } }
 }
 
-// ─── 8 · Alumni Lite: farewell mail in 27 languages ─────────────────────────────────────────────
-
-function envelope(word: string) {
-  return panel(
-    3.6,
-    2.4,
-    (c, W, H) => {
-      c.fillStyle = "#fffdf6"
-      c.fillRect(0, 0, W, H)
-      c.strokeStyle = "#c9c2b0"
-      c.lineWidth = 5
-      c.beginPath()
-      c.moveTo(0, 0)
-      c.lineTo(W / 2, H * 0.55)
-      c.lineTo(W, 0)
-      c.stroke()
-      c.fillStyle = "#c91a09"
-      c.fillRect(W * 0.78, H * 0.62, W * 0.14, H * 0.26)
-      c.fillStyle = "#1b2a34"
-      c.font = FONT(H * 0.3)
-      c.textAlign = "left"
-      c.fillText(word, W * 0.08, H * 0.86)
-    },
-    { depth: 0.06, side: "#fffdf6" },
-  )
-}
-
-function alumni(): SetModel {
-  const group = new THREE.Group()
-  const base = baseplate(-21, -13, 42, 26, "green")
-  base.box(-21, 0, 4, 42, 1, 6, "lightGray", true)
-  add(group, base, 0)
-  const g = new Grid("brick")
-  // Mailbox.
-  g.box(-14, 0, -2, 1, 2, 1, "darkGray")
-  g.box(-10, 0, -2, 1, 2, 1, "darkGray")
-  g.box(-15, 2, -3, 6, 4, 4, "blue")
-  g.box(-14, 6, -3, 4, 1, 4, "blue")
-  g.box(-14, 5, 0, 4, 1, 1, "black")
-  // The gate, propped open.
-  for (const x of [11, 19]) g.box(x, 0, -6, 1, 3, 1, "lime")
-  g.box(12, 0, -6, 1, 2, 1, "lime")
-  g.box(15, 0, -6, 4, 1, 1, "lime")
-  g.box(15, 2, -6, 4, 1, 1, "lime")
-  roundTree(g, -18, 0, -9, 2.6)
-  roundTree(g, 19, 0, -11, 2.2, "green")
-  add(group, g)
-
-  // The globe, in plates.
-  const globe = new Grid("plate")
-  const r = 4.6
-  const noise = (x: number, y: number, z: number) => Math.sin(x * 0.9) + Math.sin(y * 0.55 + z * 0.8) + Math.cos(z * 0.7 - x * 0.4)
-  for (let x = -5; x <= 5; x++)
-    for (let y = -12; y <= 12; y++)
-      for (let z = -5; z <= 5; z++) {
-        const d = Math.hypot(x + 0.5, (y + 0.5) * 0.4, z + 0.5)
-        if (d > r || d < r - 1.4) continue
-        globe.set(x, y + 12, z, noise(x, y * 0.4, z) > 0.7 ? "green" : "blue")
-      }
-  const gm = add(group, globe, 0)
-  gm.position.set(5, P + 4.2, -4)
-  put(group, cast(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 4.6, 10), plastic("darkGray"))), 5.5, P + 2.3, -3.5)
-  put(group, cast(new THREE.Mesh(new THREE.CylinderGeometry(2, 2.2, 0.6, 20), plastic("darkGray"))), 5.5, P + 0.3, -3.5)
-
-  const words = ["Hello", "Hola", "Bonjour", "Hallo", "Ciao", "Olá", "Hej", "Merhaba"]
-  words.forEach((w, i) => {
-    const t = i / (words.length - 1)
-    const e = envelope(w)
-    put(group, e, -12 + t * 17, P + 9.5 + Math.sin(t * Math.PI) * 7 + (i % 2) * 1.1, -1 + Math.sin(i * 1.7) * 2, 0.35 - t * 0.5)
-    e.rotation.z = Math.sin(i * 2.1) * 0.35
-  })
-  sign(group, "27 LANGUAGES", -15, P + 0.8, 5.2, { w: 7.6, h: 1.4, bg: "#ffffff", fg: "#0055bf", border: "#0055bf" })
-  sign(group, "FEATURE GATE: ON", 15, P + 4.6, -5.4, { w: 8.4, h: 1.4, bg: "#bbe90b", fg: "#1b2a34" })
-
-  fig(group, { ...KEN, gear: "none" }, -8.5, 2.5, 0.5)
-  const leaver = fig(group, { torso: "orange", legs: "darkGray", hair: "brown", print: "★", gear: "none", wave: true }, 2, 7, 0.4)
-  const bag = new THREE.Group()
-  bag.add(cast(new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 0.7), plastic("brown"))))
-  const handle = cast(new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.08, 6, 12, Math.PI), plastic("black")))
-  handle.position.y = 0.75
-  bag.add(handle)
-  bag.position.set(-1.6, 1.1, 0.2)
-  leaver.root.add(bag)
-  return { group, view: { az: 6, el: 22, zoom: 0.88, lift: 2.5 } }
-}
-
 export const SET_MODELS: Record<string, () => SetModel> = {
   platform,
   exva,
   sessions,
-  federation,
   "react-native": reactNative,
   azelify,
   "two-person": twoPerson,
-  alumni,
 }

@@ -8,7 +8,7 @@ import { rng, roundTree, tower } from "./kit"
 import { add, baseplate, clockFace, sign, type Piece } from "./landmarks"
 
 // Purdue University Northwest, Hammond: an open-front classroom you can look into, like a modular set with
-// the front wall lifted off. Course numbers come from Kenneth's own homework headers (oldcode/downloads):
+// the front wall lifted off. Course numbers come from Kenneth's own homework headers:
 // CS 30200 (a process scheduler in C++), CS 33600 Network Programming (an HTTP server in Java) and
 // CS 45500 Computer Graphics (a renderer in Java), the last two from Prof. Roger Kraft's course pages.
 
@@ -131,7 +131,7 @@ export function purdueNorthwest(): Piece {
       g.set(x, 0, z, "darkGray")
       g.set(x + 2, 0, z, "darkGray")
       g.box(x, 1, z, 3, 1, 2, "brown", true)
-      if (z === -3 && x === 4) continue // Kenneth's desk: he's standing.
+      if (x === 4) continue // Kenneth stands between these two desks: no chairs, nobody in front of him.
       g.box(x, 0, z + 3, 2, 1, 2, "blue")
       figs.push({ x: x + 1.5, y: 0.05, z: z + 3.6, yaw: Math.PI, sit: true, ...outfit(r) })
     }
@@ -190,7 +190,7 @@ export function purdueNorthwest(): Piece {
   prof.root.position.set(1.5, P, -10.6)
   prof.root.rotation.y = -0.5
   group.add(prof.root)
-  const ken = new Minifig(kenFig("none", "hoodie"))
+  const ken = new Minifig(kenFig("none", false))
   ken.waving = true
   ken.update(0.2, 0)
   ken.root.position.set(...DESK)
