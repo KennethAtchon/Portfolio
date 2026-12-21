@@ -1,7 +1,7 @@
 // Renders the box art for the "Sets I've built" shelf into public/sets/<slug>.webp.
 //
-//   node scripts/render-sets.mjs              every set
-//   node scripts/render-sets.mjs exva alumni  just these
+//   node scripts/render-sets.mjs               every set
+//   node scripts/render-sets.mjs exva azelify  just these
 //
 // The models live in lib/sets/models.ts. Needs Playwright's Chromium (npx playwright install chromium);
 // esbuild is fetched with npx. Renders are 1600×1000 WebP.
