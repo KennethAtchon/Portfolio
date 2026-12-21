@@ -38,7 +38,7 @@ export type Work = {
   outcome: string
   metrics: { value: string; label: string }[]
   stack: string[]
-  figure: "edge" | null | "federation" | "migration" | "two-person" | "locales"
+  figure: "edge" | null | "federation" | "migration" | "two-person"
   caption: string
 }
 
@@ -138,27 +138,6 @@ export const work: Work[] = [
     stack: ["React Native", "Deep links", "Polling", "iOS", "Android"],
     figure: "two-person",
     caption: "A second person must approve before a demo session starts.",
-  },
-  {
-    id: "alumni",
-    title: "Launched Alumni Lite globally, in 27 languages",
-    short: "A feature-gated launch with localized email for people leaving Amazon or changing roles.",
-    period: "Q3 2025",
-    context:
-      "People leaving Amazon or moving between roles needed a lighter Alumni account, rolled out gradually and in 27 languages.",
-    did: [
-      "Put the launch behind a feature gate for a controlled rollout.",
-      "Built 4 HTML email templates and shipped each in 27 languages: 108 files.",
-      "Updated the trigger that listens for access-revoked events, so people in transition could sign up for Alumni Lite.",
-    ],
-    outcome: "Launched globally.",
-    metrics: [
-      { value: "108", label: "email files" },
-      { value: "27", label: "languages" },
-    ],
-    stack: ["Feature gates", "HTML email", "Localization", "Event consumers"],
-    figure: "locales",
-    caption: "4 templates × 27 languages = 108 files.",
   },
 ]
 
@@ -425,12 +404,5 @@ export const cards: Card[] = [
     title: "Two-Person Review",
     blurb: "The mobile 2PR feature for managers launched in 13 countries.",
     image: { src: "/sets/two-person.webp", alt: "Two minifigures each turn a key at a pedestal in front of a vault door, under a green light, a Demo Mode Unlocked sign and a row of flags" },
-  },
-  {
-    slug: "alumni",
-    category: "Amazon · Launch",
-    title: "Alumni Lite",
-    blurb: "Farewell mail, shipped in 27 languages.",
-    image: { src: "/sets/alumni.webp", alt: "Envelopes that say Hello, Hola, Bonjour, Hallo and Ciao fly from a blue mailbox toward a brick globe while a minifigure with a suitcase waves goodbye" },
   },
 ]

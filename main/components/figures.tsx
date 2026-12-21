@@ -309,66 +309,10 @@ export function TwoPersonFigure() {
   )
 }
 
-export function LocalesFigure() {
-  const cols = 27
-  const rows = 4
-  const cw = 15
-  const ch = 30
-  const gap = 3
-  const x0 = 40
-  const y0 = 30
-  const gridW = cols * (cw + gap) - gap
-  const base = y0 + rows * (ch + gap)
-  return (
-    <Frame viewBox="0 0 566 222" label="A grid of 4 email templates by 27 languages: 108 files.">
-      <T x={x0} y={16} size={10} weight={600} fill="var(--fg)">
-        27 languages →
-      </T>
-      <g className="cells">
-        {Array.from({ length: rows * cols }, (_, i) => {
-          const r = Math.floor(i / cols)
-          const c = i % cols
-          const x = x0 + c * (cw + gap)
-          const y = y0 + r * (ch + gap)
-          return (
-            <rect
-              key={i}
-              x={x}
-              y={y}
-              width={cw}
-              height={ch}
-              rx={3}
-              fill={c === 0 ? "var(--ember)" : "var(--ov-lg)"}
-              style={{ "--d": c + r * 6, transformOrigin: `${x + cw / 2}px ${y + ch / 2}px` } as CSSProperties}
-            />
-          )
-        })}
-      </g>
-      {Array.from({ length: rows }, (_, r) => (
-        <T key={r} x={x0 - 10} y={y0 + r * (ch + gap) + ch / 2 + 3.5} anchor="end" size={9.5} fill="var(--fg-2)">
-          T{r + 1}
-        </T>
-      ))}
-      <path d={`M${x0},${base + 6} v6 h${gridW} v-6`} fill="none" stroke="var(--fg-3)" />
-      <T x={x0} y={base + 32} size={9.5}>
-        4 templates × 27 languages
-      </T>
-      <T x={x0 + gridW} y={base + 36} anchor="end" size={20} weight={700} font={SANS} fill="var(--fg)">
-        = 108 files
-      </T>
-      <rect x={x0} y={base + 44} width={8} height={8} rx={2} fill="var(--ember)" />
-      <T x={x0 + 13} y={base + 51.5} size={8.5} fill="var(--fg-3)">
-        source language
-      </T>
-    </Frame>
-  )
-}
-
 export const figures = {
   edge: EdgeFigure,
   sessions: SessionsFigure,
   federation: FederationFigure,
   migration: MigrationFigure,
   "two-person": TwoPersonFigure,
-  locales: LocalesFigure,
 }

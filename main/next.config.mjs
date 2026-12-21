@@ -7,6 +7,7 @@ const nextConfig = {
   // deploy sent to /resume with a cached 308, and the retired /resume page) land on it.
   async redirects() {
     return [
+      { source: "/work/alumni", destination: "/#sets", permanent: false },
       { source: "/resume", destination: "/Kenneth-Atchon-Resume.pdf", permanent: false },
       { source: "/Resume.pdf", destination: "/Kenneth-Atchon-Resume.pdf", permanent: false },
     ]

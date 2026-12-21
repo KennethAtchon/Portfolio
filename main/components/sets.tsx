@@ -73,7 +73,7 @@ export function Sets() {
             Sets I’ve built.
           </>
         }
-        aside="Six from Amazon, two of my own. Open a box."
+        aside="Selected work from Amazon and my own projects."
       />
       {/* Phones swipe through the shelf; wider screens get a grid. */}
       <div className="-mx-4 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-2 [scrollbar-width:none] sm:mx-0 sm:mt-14 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-x-7 sm:gap-y-10 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4">
