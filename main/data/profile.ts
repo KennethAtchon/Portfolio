@@ -130,9 +130,9 @@ export const work: Work[] = [
       "Before our first UX consultation, I mapped out what the manager and the approving associate would each see. The UX team used that work to finalize the design.",
       "I implemented every screen in the final design, including the manager’s request and waiting screens and the associate’s approval screen. A teammate handled the backend changes.",
     ],
-    outcome: "The approval flow cleared the way for mobile demo mode in the US and 12 EU countries.",
+    outcome: "Mobile demo mode launched with two-person approval in the US and 12 EU countries.",
     metrics: [
-      { value: "13", label: "countries unlocked" },
+      { value: "13", label: "countries launched" },
       { value: "2", label: "user roles" },
     ],
     stack: ["React Native", "Deep links", "Polling", "iOS", "Android"],
@@ -200,7 +200,7 @@ export const roles: Role[] = [
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Rebuilt eight A to Z sign-in screens in React Native so one implementation served iOS and Android. Sign-in updates moved from monthly native releases to JavaScript releases every two weeks.",
       "Implemented shared sign-in state with React Context, session expiration and a demo mode for Apple App Review. Built the logging system and migrated 100+ metrics from the native apps.",
-      "Designed the initial two-person approval flow for mobile demos. The UX team built on my design, and I implemented every screen for managers and associates.",
+      "Designed the initial two-person approval flow for mobile demos. The UX team refined my design, and I built all manager and associate screens for the launch in 13 countries.",
     ],
   },
   {
@@ -423,7 +423,7 @@ export const cards: Card[] = [
     slug: "two-person",
     category: "Amazon · Security",
     title: "Two-Person Review",
-    blurb: "A second person approves a manager’s mobile demo request.",
+    blurb: "Mobile demo mode launched in 13 countries with two-person approval.",
     image: { src: "/sets/two-person.webp", alt: "Two minifigures each turn a key at a pedestal in front of a vault door, under a green light, a Demo Mode Unlocked sign and a row of flags" },
   },
   {
