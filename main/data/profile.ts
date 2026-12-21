@@ -122,18 +122,18 @@ export const work: Work[] = [
   {
     id: "two-person",
     title: "Two-person review for mobile demo mode",
-    short: "I worked on the mobile approval flow that lets an Amazon manager start a demo after a second person approves.",
+    short: "I designed the first version of the approval flow and built the complete mobile interface for managers and associates.",
     period: "Q3 – Q4 2025",
     context:
       "Before the rollout, Amazon managers needed a way to request a mobile demo session and get approval from a second person.",
     did: [
-      "Built two-person review as its own package, which kept the main authentication package from growing into a monolith.",
-      "Implemented the associate’s approval screen, the manager’s waiting state with polling for the decision, and the deep links that connect the two.",
+      "Before our first UX consultation, I mapped out what the manager and the approving associate would each see. The UX team used that work to finalize the design.",
+      "I implemented every screen in the final design, including the manager’s request and waiting screens and the associate’s approval screen. A teammate handled the backend changes.",
     ],
-    outcome: "The finding closed and demo mode was cleared for the US and 12 EU countries.",
+    outcome: "The approval flow cleared the way for mobile demo mode in the US and 12 EU countries.",
     metrics: [
       { value: "13", label: "countries unlocked" },
-      { value: "1", label: "new package, not a bigger one" },
+      { value: "2", label: "user roles" },
     ],
     stack: ["React Native", "Deep links", "Polling", "iOS", "Android"],
     figure: "two-person",
@@ -200,7 +200,7 @@ export const roles: Role[] = [
       "Restored page load latency to baseline on the signed-in site by benchmarking code sharing against tree shaking and consolidating JavaScript chunks.",
       "Rebuilt eight A to Z sign-in screens in React Native so one implementation served iOS and Android. Sign-in updates moved from monthly native releases to JavaScript releases every two weeks.",
       "Implemented shared sign-in state with React Context, session expiration and a demo mode for Apple App Review. Built the logging system and migrated 100+ metrics from the native apps.",
-      "Helped build two-person approval for managers starting mobile demo sessions.",
+      "Designed the initial two-person approval flow for mobile demos. The UX team built on my design, and I implemented every screen for managers and associates.",
     ],
   },
   {
